@@ -1,11 +1,89 @@
 <!DOCTYPE html>
 <html lang="uk">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Шо Там?</title>
-</head>
-<body>
-    <h2>Шо Там?</h2>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ШО ТАМ?</title>
+    <link rel="stylesheet" href="style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"
+    />
+  </head>
+  <body>
+    <header class="banner">
+      <!-- <button class="lang-switcher">
+            UA <i class="fas fa-chevron-down"></i>
+        </button> -->
+    </header>
+
+    <main class="container">
+      <section class="card restaurant-info">
+        <img src="images/logo.png" alt="Логотип Ресторану" class="logo" />
+        <h1>ШО ТАМ?</h1>
+        <p>Черкаси, бул. Шевченка, 365</p>
+      </section>
+
+      <div class="content-columns">
+        <section class="card menu-sections">
+          <h2>Розділи меню:</h2>
+          <nav>
+            <ul>
+              <li>
+                <a href="#menu" class="menu-link"
+                  >Меню <i class="fas fa-chevron-right"></i
+                ></a>
+              </li>
+              <li>
+                <a href="#drinks" class="menu-link"
+                  >Напої <i class="fas fa-chevron-right"></i
+                ></a>
+              </li>
+              <li>
+                <a href="#merch" class="menu-link"
+                  >Шо Там? Мерч <i class="fas fa-chevron-right"></i
+                ></a>
+              </li>
+            </ul>
+          </nav>
+        </section>
+
+        <section class="card about-section">
+          <h2>Про заклад</h2>
+
+          <p class="kitchen-hours">Години роботи кухні: 09:00-21:00</p>
+
+          <div class="info-block">
+            <i class="fas fa-map-marker-alt icon"></i>
+            <div>
+              <strong>Адреса</strong>
+              <p>Черкаси, бул. Шевченка, 365</p>
+            </div>
+          </div>
+
+          <div class="info-block">
+            <i class="fas fa-clock icon"></i>
+            <div>
+              <strong>Робочі години</strong>
+              <p>Пн-Пт: 07:30 – 22:00</p>
+              <p>Сб-Нд: 09:00 – 22:00</p>
+            </div>
+          </div>
+
+          <div class="info-block">
+            <i class="fas fa-phone-alt icon"></i>
+            <div>
+              <strong>Телефон</strong>
+              <p>+380 93 32 79 963</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+    <footer class="footer">
+      <p></p>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
 </html>
