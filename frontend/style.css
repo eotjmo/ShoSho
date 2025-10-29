@@ -1,8 +1,7 @@
-/* Базові стилі */
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
     Arial, sans-serif;
-  background-color: #fef9e6; /* Жовтий фон, як на картинці */
+  background-color: #ffffff; /* Жовтий фон, як на картинці */
   margin: 0;
   padding: 0;
   color: #333;
@@ -11,7 +10,7 @@ body {
 /* 1. Верхній банер */
 .banner {
   height: 250px;
-  background-image: url("https://i.imgur.com/L8FwS6A.png"); /* Я взяв банер з вашого скріншоту */
+  background-image: url("images/main-background-3.jpg"); /* Я взяв банер з вашого скріншоту */
   background-size: cover;
   background-position: center;
   position: relative;
@@ -46,7 +45,7 @@ body {
   background-color: #ffffff;
   border-radius: 32px;
   padding: 24px;
-  box-shadow: 0 10px 10px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 15px 100px rgba(0, 0, 0, 0.05);
 }
 
 /* 4. Верхня картка з інформацією */
@@ -94,7 +93,7 @@ body {
   font-size: 1.2em;
   color: #000000;
   margin-top: 0;
-  margin-bottom: 20px;
+  margin-bottom: 32px;
 }
 
 .menu-sections ul {
@@ -104,25 +103,47 @@ body {
 }
 
 .menu-sections li {
-  border-bottom: 1px solid #f0f0f0;
+  /* Прибираємо нижнє підкреслення, воно не потрібне */
+  border-bottom: none;
+  /* Додаємо відступ між кнопками */
+  margin-bottom: 12px;
 }
+
 .menu-sections li:last-child {
   border-bottom: none;
 }
 
 .menu-link {
+  /* Це вже в тебе є */
   display: flex;
-  justify-content: space-between; /* Розносить текст і стрілку */
+  justify-content: space-between;
   align-items: center;
-  padding: 16px 0;
+
+  /* А ось нові стилі, що створюють "кнопку" */
   text-decoration: none;
   color: #000;
   font-weight: 500;
   font-size: 1.1em;
+
+  background-color: #ffffff; /* 1. Робимо фон білим */
+  padding: 18px 20px; /* 2. Додаємо внутрішні відступи */
+  border-radius: 16px; /* 3. Сильно закругляємо кути */
+
+  /* 4. Додаємо ледь помітну обводку (як на фото) */
+  border: 1px solid #f0f0f0;
+
+  /* 5. Додаємо легку тінь для об'єму (опціонально, але схоже) */
+  box-shadow: 0 5px 5px rgba(0, 0, 0, 0.1);
+
+  /* Плавний перехід при наведенні */
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .menu-link:hover {
-  color: #d9534f; /* Колір для hover (можна обрати інший) */
+  color: #ff9900; /* Колір для hover (можна обрати інший) */
+  /* Злегка збільшуємо кнопку при наведенні */
+  transform: scale(1.03);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.05);
 }
 
 .menu-link i {
@@ -135,30 +156,40 @@ body {
 }
 
 .kitchen-hours {
-  font-size: 0.9em;
-  color: #555;
-  background-color: #f9f9f9;
-  padding: 8px 12px;
+  font-size: 0.5em;
+  color: #bdbdbd;
+  /* background-color: #f9f9f9; */
+  padding: 8px 0px;
   border-radius: 8px;
   display: inline-block;
+}
+.black-text {
+  color: #000000;
 }
 
 .info-block {
   display: flex;
   align-items: flex-start;
-  gap: 15px; /* Відстань між іконкою та текстом */
-  margin-top: 20px;
+  gap: 16px; /* Відстань між іконкою та текстом */
+  margin-top: 12px;
 }
-
 .info-block .icon {
   font-size: 1.2em;
-  color: #555;
+  color: #000000;
   padding-top: 5px;
+}
+.info-block .about-icon {
+  width: 25px; /* 1. Задаємо чітку ширину іконки */
+  height: 25px; /* 2. Задаємо чітку висоту іконки */
+  object-fit: contain; /* 3. Щоб картинка не розтягувалась */
+
+  /* 4. Зберігаємо відступ зверху для вирівнювання з текстом */
+  padding-top: 8px;
 }
 
 .info-block strong {
   font-size: 1em;
-  color: #777;
+  color: #000000;
 }
 
 .info-block p {

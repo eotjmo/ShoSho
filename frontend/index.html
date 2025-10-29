@@ -19,8 +19,13 @@
 
     <main class="container">
       <section class="card restaurant-info">
-        <img src="images/logo.png" alt="Логотип Ресторану" class="logo" />
-        <h1>ШО ТАМ?</h1>
+        <img
+          src="images/logo.png"
+          alt="Логотип Ресторану"
+          class="logo"
+          id="restaurant-logo"
+        />
+        <h1 id="restaurant-name">ШО ТАМ?</h1>
         <p>Черкаси, бул. Шевченка, 365</p>
       </section>
 
@@ -31,17 +36,18 @@
             <ul>
               <li>
                 <a href="#menu" class="menu-link"
-                  >Меню <i class="fas fa-chevron-right"></i
+                  ><strong>Меню</strong> <i class="fas fa-chevron-right"></i
                 ></a>
               </li>
               <li>
                 <a href="#drinks" class="menu-link"
-                  >Напої <i class="fas fa-chevron-right"></i
+                  ><strong>Напої</strong> <i class="fas fa-chevron-right"></i
                 ></a>
               </li>
               <li>
                 <a href="#merch" class="menu-link"
-                  >Шо Там? Мерч <i class="fas fa-chevron-right"></i
+                  ><strong>Шо Там? Мерч</strong>
+                  <i class="fas fa-chevron-right"></i
                 ></a>
               </li>
             </ul>
@@ -50,31 +56,43 @@
 
         <section class="card about-section">
           <h2>Про заклад</h2>
-
-          <p class="kitchen-hours">Години роботи кухні: 09:00-21:00</p>
-
           <div class="info-block">
-            <i class="fas fa-map-marker-alt icon"></i>
+            <!-- <i class="fas fa-location-dot icon"></i> -->
+            <img
+              src="images/locate-icon.png"
+              alt="Іконка локації"
+              class="about-icon"
+            />
             <div>
-              <strong>Адреса</strong>
-              <p>Черкаси, бул. Шевченка, 365</p>
+              Адреса
+              <p class="black-text">
+                <strong>Черкаси, бул. Шевченка, 365</strong>
+              </p>
             </div>
           </div>
 
           <div class="info-block">
-            <i class="fas fa-clock icon"></i>
+            <img
+              src="images/clock-icon.png"
+              alt="Іконка годинника"
+              class="about-icon"
+            />
             <div>
-              <strong>Робочі години</strong>
-              <p>Пн-Пт: 07:30 – 22:00</p>
-              <p>Сб-Нд: 09:00 – 22:00</p>
+              Робочі години
+              <p class="black-text"><strong>Пн-Пт: 07:30 – 22:00</strong></p>
+              <p class="black-text"><strong>Сб-Нд: 09:00 – 22:00</strong></p>
             </div>
           </div>
 
           <div class="info-block">
-            <i class="fas fa-phone-alt icon"></i>
+            <img
+              src="images/phone-icon.png"
+              alt="Іконка телефону"
+              class="about-icon"
+            />
             <div>
-              <strong>Телефон</strong>
-              <p>+380 93 32 79 963</p>
+              Телефон
+              <p class="black-text"><strong>+380 93 32 79 963</strong></p>
             </div>
           </div>
         </section>
