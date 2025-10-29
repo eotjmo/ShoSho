@@ -168,6 +168,11 @@ body {
   line-height: 1.4;
 }
 
+.footer {
+  /* Задаємо висоту, щоб він фізично був на сторінці */
+  height: 100px;
+  margin-top: 20px; /* Відступ від карток зверху */
+}
 /* 8. Адаптивність (для мобільних) */
 @media (max-width: 768px) {
   .content-columns {
