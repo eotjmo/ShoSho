@@ -6,7 +6,7 @@ const app = express();
 const port = 3000;
 
 // 1. УКАЗЫВАЕМ ПРАВИЛЬНУЮ БАЗУ ДАННЫХ 'ShoTam'
-const mongoUrl = "mongodb://localhost:27017/ShoTam";
+const mongoUrl = "mongodb://localhost:27017/ShoSho";
 const client = new MongoClient(mongoUrl);
 
 let db;
@@ -15,7 +15,7 @@ let db;
 async function connectToDb() {
   try {
     await client.connect();
-    console.log("Успешно подключились к MongoDB (база ShoTam)");
+    console.log("Успешно подключились к MongoDB (база ShoSho)");
     db = client.db(); // Выбираем базу, указанную в mongoUrl
   } catch (err) {
     console.error("Ошибка подключения к MongoDB:", err);
