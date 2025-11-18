@@ -7,6 +7,53 @@ body {
   color: #333;
 }
 
+/* DOWNLOAD FROM BACKEND ANIMATION */
+
+/* Шторка на весь екран */
+#preloader {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #ffffff; /* Колір фону завантаження */
+  z-index: 9999; /* Щоб був поверх усього */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: opacity 0.5s ease, visibility 0.5s ease; /* Плавне зникнення */
+}
+
+/* Коли ми додамо цей клас JS-ом, прелоадер зникне */
+#preloader.hide {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Контейнер для центрування */
+.loader-content {
+  text-align: center;
+  font-family: sans-serif;
+  color: #000000;
+}
+
+/* Сама анімація (спіннер) */
+.spinner {
+  width: 50px;
+  height: 50px;
+  border: 5px solid #f3f3f3; /* Світло-сірий */
+  border-top: 5px solid #000000; /* Ваш акцентний колір (червоний/помаранчевий) */
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 0 auto 15px auto; /* Відступ знизу до тексту */
+}
+
+/* Анімація обертання */
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
 /* 1. Верхній банер */
 .banner {
   height: 250px;
@@ -114,7 +161,6 @@ body {
 }
 
 .menu-link {
-  /* Це вже в тебе є */
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -140,9 +186,9 @@ body {
 }
 
 .menu-link:hover {
-  color: #ff9900; /* Колір для hover (можна обрати інший) */
+  color: #ffa600; /* Колір для hover (можна обрати інший) */
   /* Злегка збільшуємо кнопку при наведенні */
-  transform: scale(1.03);
+  transform: scale(1.02);
   box-shadow: 0 6px 12px rgba(0, 0, 0, 0.05);
 }
 

@@ -1,6 +1,19 @@
-document.addEventListener("DOMContentLoaded", function () {
-  fetchRestaurantInfo();
+// script.js
+
+document.addEventListener("DOMContentLoaded", async function () {
+  // 1. Запускаємо завантаження і ЧЕКАЄМО (await), поки воно закінчиться
+  await fetchRestaurantInfo();
+
+  // 2. Коли дані завантажились і вставились в HTML — знаходимо прелоадер
+  const preloader = document.getElementById("preloader");
+  
+  // 3. Ховаємо його (додаємо клас hide з CSS)
+  if (preloader) {
+    preloader.classList.add("hide");
+  }
 });
+
+// ... далі йде ваша функція async function fetchRestaurantInfo() без змін ...
 
 async function fetchRestaurantInfo() {
   try {
