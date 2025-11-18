@@ -227,3 +227,204 @@ body {
     height: 200px;
   }
 }
+
+/* Кнопка "Назад" на сторінці меню */
+.back-button {
+  display: inline-block;
+  margin-top: 20px;
+  margin-bottom: 20px;
+  font-size: 1.1em;
+  font-weight: 500;
+  color: #333;
+  text-decoration: none;
+}
+.back-button i {
+  margin-right: 8px;
+  color: #888;
+}
+.back-button:hover {
+  color: #000;
+}
+
+/*
+=========================================
+СТИЛІ ДЛЯ НОВОЇ СТОРІНКИ МЕНЮ
+=========================================
+*/
+
+/* 1. Нова шапка */
+.menu-header {
+  background: #fff;
+  border-bottom: 1px solid #f0f0f0;
+  padding: 15px 0;
+  position: sticky; /* Прилипає при прокрутці */
+  top: 0;
+  z-index: 100;
+}
+.menu-header-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.logo-link {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  color: #000;
+}
+.header-logo {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  margin-right: 12px;
+  border: 1px solid #f0f0f0;
+}
+.header-title {
+  font-size: 1.2em;
+  font-weight: 600;
+  display: block; /* Щоб адреса була під ним */
+}
+.header-address {
+  font-size: 0.9em;
+  color: #555;
+}
+
+/* 2. Макет сторінки меню */
+.menu-page-layout {
+  display: flex;
+  gap: 30px;
+  margin-top: 30px;
+}
+
+/* 3. Лівий сайдбар */
+.menu-sidebar {
+  flex: 1; /* Займе ~30% */
+  min-width: 240px;
+  /* Робимо сайдбар "липким" */
+  position: sticky;
+  top: 90px; /* Висота шапки + відступ */
+  height: calc(100vh - 110px); /* Висота екрану мінус шапка */
+  overflow-y: auto; /* Додає прокрутку, якщо категорій багато */
+}
+
+.search-bar {
+  position: relative;
+  margin-bottom: 20px;
+}
+.search-bar .fa-search {
+  position: absolute;
+  top: 14px;
+  left: 15px;
+  color: #aaa;
+}
+.search-bar input {
+  width: 100%;
+  padding: 12px 12px 12px 40px;
+  border-radius: 12px;
+  border: 1px solid #f0f0f0;
+  background: #f9f9f9;
+  font-size: 1em;
+  box-sizing: border-box;
+}
+.search-bar input:focus {
+  outline: none;
+  border-color: #fef9e6;
+  background: #fff;
+}
+
+.category-nav .category-title-main {
+  font-size: 1.1em;
+  font-weight: 600;
+  margin-top: 0;
+  margin-bottom: 10px;
+  padding: 12px 15px;
+  background-color: #fef9e6; /* Твій фірмовий жовтий */
+  border-radius: 12px;
+}
+.category-nav ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.category-nav li a {
+  display: block;
+  padding: 12px 15px;
+  text-decoration: none;
+  color: #333;
+  font-weight: 500;
+  border-radius: 8px;
+  transition: background-color 0.2s;
+}
+.category-nav li a:hover,
+.category-nav li a.active {
+  background-color: #f0f0f0;
+  color: #000;
+}
+
+/* 4. Правий контент (список страв) */
+.menu-content {
+  flex: 3; /* Займе ~70% */
+}
+
+.menu-category-section h2 {
+  font-size: 1.8em;
+  margin-top: 0;
+  margin-bottom: 20px;
+}
+
+/* 5. Нова картка страви (як на скріншоті) */
+.dish-card {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  background: #fff;
+  padding: 20px;
+  border-radius: 16px;
+  margin-bottom: 15px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+  transition: box-shadow 0.2s;
+}
+.dish-card:hover {
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
+.dish-info {
+  flex: 1; /* Текстовий блок займає весь доступний простір */
+}
+.dish-info h3 {
+  margin: 0 0 10px 0;
+  font-size: 1.2em;
+}
+.dish-info .description {
+  font-size: 0.9em;
+  color: #555;
+  margin-bottom: 10px;
+}
+.dish-info .weight {
+  font-size: 0.8em;
+  color: #888;
+  display: block;
+  margin-bottom: 15px;
+}
+.dish-info .price {
+  font-size: 1.1em;
+  font-weight: 600;
+  color: #000;
+}
+
+.dish-image {
+  flex-shrink: 0; /* Забороняє картинці стискатися */
+  width: 130px;
+  height: 130px;
+}
+.dish-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* Картинка заповнює блок, зберігаючи пропорції */
+  border-radius: 12px;
+}
+
+/*  */
+
+#restaurant-name-header, #restaurant-address-header {
+  font-weight: bold;
+}
