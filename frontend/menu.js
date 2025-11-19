@@ -36,3 +36,73 @@ async function fetchAndRenderMenu() {
     menuContainer.innerHTML = "<h2>Не вдалося завантажити меню...</h2>";
   }
 }
+
+document.addEventListener('DOMContentLoaded', () => {
+  const headers = document.querySelectorAll('.category-title-main');
+  const allListItems = document.querySelectorAll('.category-list li');
+
+  // 1. Функция подсветки
+  function highlightFirstItem(navBlock) {
+    allListItems.forEach(li => li.classList.remove('highlight'));
+    const firstItem = navBlock.querySelector('.category-list li');
+    if (firstItem) {
+      firstItem.classList.add('highlight');
+    }
+  }
+
+  // 2. Клик по ЗАГОЛОВКАМ (Открываем меню + Меняем URL)
+  headers.forEach(header => {
+    header.addEventListener('click', () => {
+      const currentNav = header.parentNode;
+      
+      // Если уже открыто — ничего не делаем
+      if (currentNav.classList.contains('active')) return;
+
+      // Закрываем остальные
+      document.querySelectorAll('.category-nav').forEach(nav => {
+        nav.classList.remove('active');
+      });
+
+      // Открываем текущее
+      currentNav.classList.add('active');
+      highlightFirstItem(currentNav);
+
+      // 🔥 ГЛАВНОЕ ИЗМЕНЕНИЕ ЗДЕСЬ:
+      // Если у блока есть ID (например, nav-drinks), мы пишем его в адресную строку
+      if (currentNav.id) {
+        // history.pushState меняет URL тихо (без прыжка страницы)
+        history.pushState(null, null, '#' + currentNav.id);
+      }
+    });
+  });
+
+  // 3. Клик по пунктам
+  allListItems.forEach(item => {
+    item.addEventListener('click', () => {
+      allListItems.forEach(li => li.classList.remove('highlight'));
+      item.classList.add('highlight');
+    });
+  });
+
+  // 4. Проверка URL при загрузке (чтобы открылось нужное меню)
+  const hash = window.location.hash; // Получаем #nav-drinks
+  if (hash) {
+    const targetNav = document.querySelector(hash);
+    if (targetNav) {
+      const headerBtn = targetNav.querySelector('.category-title-main');
+      // Имитируем клик, чтобы запустить логику выше
+      headerBtn.click(); 
+      
+      // Плавный скролл к этому меню
+      setTimeout(() => {
+        targetNav.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 100);
+    }
+  } else {
+    // Если хэша нет, подсвечиваем то, что открыто по умолчанию
+    const defaultActive = document.querySelector('.category-nav.active');
+    if (defaultActive) {
+      highlightFirstItem(defaultActive);
+    }
+  }
+});

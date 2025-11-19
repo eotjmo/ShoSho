@@ -9,19 +9,18 @@ body {
 
 /* DOWNLOAD FROM BACKEND ANIMATION */
 
-/* Шторка на весь екран */
 #preloader {
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: #ffffff; /* Колір фону завантаження */
+  background-color: #ffffff;
   z-index: 9999; /* Щоб був поверх усього */
   display: flex;
   justify-content: center;
   align-items: center;
-  transition: opacity 0.5s ease, visibility 0.5s ease; /* Плавне зникнення */
+  transition: opacity 0.5s ease, visibility 0.5s ease;
 }
 
 /* Коли ми додамо цей клас JS-ом, прелоадер зникне */
@@ -186,10 +185,10 @@ body {
 }
 
 .menu-link:hover {
-  color: #ffa600; /* Колір для hover (можна обрати інший) */
+  color: #ffbf00; /* Колір для hover (можна обрати інший) */
   /* Злегка збільшуємо кнопку при наведенні */
   transform: scale(1.02);
-  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 6px 1px rgba(255, 157, 0, 0.05);
 }
 
 .menu-link i {
@@ -345,46 +344,58 @@ body {
 /* 3. Лівий сайдбар */
 .menu-sidebar {
   flex: 1; /* Займе ~30% */
-  min-width: 240px;
-  /* Робимо сайдбар "липким" */
+  min-width: 230px;
   position: sticky;
-  top: 90px; /* Висота шапки + відступ */
-  height: calc(100vh - 110px); /* Висота екрану мінус шапка */
+  top: 90px;
+  height: calc(100vh - 110px);
   overflow-y: auto; /* Додає прокрутку, якщо категорій багато */
+
+  -ms-overflow-style: none;  /* IE и Edge */
+  scrollbar-width: none;  /* Firefox */
+}
+
+.menu-sidebar::-webkit-scrollbar {
+  display: none;
 }
 
 .search-bar {
   position: relative;
-  margin-bottom: 20px;
+  margin-bottom: 10px;
+  cursor: pointer;
 }
 .search-bar .fa-search {
   position: absolute;
   top: 14px;
   left: 15px;
-  color: #aaa;
+  color: #000000;
+  cursor: pointer;
 }
 .search-bar input {
   width: 100%;
   padding: 12px 12px 12px 40px;
-  border-radius: 12px;
-  border: 1px solid #f0f0f0;
-  background: #f9f9f9;
+  border-radius: 16px;
+  border: 2px solid #f0f0f0;
+  background: #ffffff;
   font-size: 1em;
   box-sizing: border-box;
+  transition: all 0.3s ease-in-out;
+  cursor: pointer;
 }
 .search-bar input:focus {
-  outline: none;
-  border-color: #fef9e6;
+  outline:#f2ff00;
+  border-color: #ffc800;
+  border: 2px solid #ffc800;
   background: #fff;
+  box-shadow: 0 0 6px rgba(255, 200, 0, 0.315);
 }
 
-.category-nav .category-title-main {
+/* .category-nav .category-title-main {
   font-size: 1.1em;
   font-weight: 600;
   margin-top: 0;
   margin-bottom: 10px;
   padding: 12px 15px;
-  background-color: #fef9e6; /* Твій фірмовий жовтий */
+  background-color: #ffffff;
   border-radius: 12px;
 }
 .category-nav ul {
@@ -405,9 +416,82 @@ body {
 .category-nav li a.active {
   background-color: #f0f0f0;
   color: #000;
+} */
+
+/* Основной контейнер и шрифт */
+.menu-container {
+  font-family: 'Arial', sans-serif;
+  width: 300px;
+  margin: 2px;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* old Edge */
 }
 
-/* 4. Правий контент (список страв) */
+.category-title-main {
+  text-align: left;
+  min-width: 180px;
+  display: inline-block;
+  display: 10px;
+  font-size: 18px;
+  font-weight: bold;
+  color: #000;
+  padding: 14px 16px; /* Отступы внутри кнопки */
+  margin: 0;
+  cursor: pointer;
+  line-height: 1;
+
+  transition: all 0.3s ease;
+  border-radius: 10px;
+  background-color: transparent; /* По умолчанию фона нет */
+}
+
+.category-title-main:hover {
+  background-color: rgba(255, 234, 0, 0.237);
+}
+.category-nav.active .category-title-main {
+  background-color: #ffd000;
+  color: #000;
+}
+
+/* --- СТИЛИ СПИСКА (ВЫПАДАШКА) --- */
+.category-list {
+  list-style: none;
+  padding: 1px 40px; /* Отступ списка от края */
+  margin: 0;
+  
+  /* Механизм скрытия/показа */
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: all 0.4s ease-in-out;
+}
+
+.category-nav.active .category-list {
+  max-height: 1000px;
+  opacity: 1;
+  margin-top: 10px;
+}
+
+/* Пункты меню */
+.category-list li {
+  font-size: 16px;
+  margin-bottom: 13px;
+  color: #000;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+}
+
+.category-list li:hover {
+  opacity: 0.7;
+  color:#ffb700;
+  /* font-weight: bold; */
+}
+
+.category-list li.highlight {
+  color: #ffd700;
+  font-weight: bold;
+}
+
 .menu-content {
   flex: 3; /* Займе ~70% */
 }
@@ -418,7 +502,6 @@ body {
   margin-bottom: 20px;
 }
 
-/* 5. Нова картка страви (як на скріншоті) */
 .dish-card {
   display: flex;
   justify-content: space-between;
@@ -472,5 +555,6 @@ body {
 /*  */
 
 #restaurant-name-header, #restaurant-address-header {
-  font-weight: bold;
+  font-weight:bold;
 }
+
