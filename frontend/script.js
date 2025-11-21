@@ -6,7 +6,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
   // 2. Коли дані завантажились і вставились в HTML — знаходимо прелоадер
   const preloader = document.getElementById("preloader");
-  
+
   // 3. Ховаємо його (додаємо клас hide з CSS)
   if (preloader) {
     preloader.classList.add("hide");
@@ -50,7 +50,7 @@ async function fetchRestaurantInfo() {
     setText("restaurant-name", data.name);
     setText("restaurant-address", data.address);
     setText("restaurant-address-main", data.address);
-    
+
     setText("info-hours-weekdays", data.hours.weekdays);
     setText("info-hours-weekends", data.hours.weekends);
     setText("info-phone", data.phone);
@@ -58,21 +58,20 @@ async function fetchRestaurantInfo() {
     // Елементи з menu.html (Меню)
     setSrc("restaurant-logo-header", data.logo_url);
     setText("restaurant-name-header", data.name);
-    setSrc("marketing-new-pizza", data.marketing.new_pizza)
-    setSrc("marketing-dostavka", data.marketing.dostavka)
-    setSrc("marketing-free_drink", data.marketing.free_drink)
-    setSrc("marketing-comment", data.marketing.comment)
-    
-    setText("restaurant-address-header", data.address);
+    setSrc("marketing-new-pizza", data.marketing.new_pizza);
+    setSrc("marketing-dostavka", data.marketing.dostavka);
+    setSrc("marketing-free_drink", data.marketing.free_drink);
+    setSrc("marketing-comment", data.marketing.comment);
 
+    setText("restaurant-address-header", data.address);
   } catch (err) {
     console.error("Не вдалося завантажити інформацію: ", err);
-    
+
     // Спробуємо показати помилку хоча б там, де це можливо
     const errorMsg = "Помилка";
     const nameMain = document.getElementById("restaurant-name");
     if (nameMain) nameMain.innerText = errorMsg;
-    
+
     const nameHeader = document.getElementById("restaurant-name-header");
     if (nameHeader) nameHeader.innerText = errorMsg;
   }

@@ -37,51 +37,50 @@ async function fetchAndRenderMenu() {
   }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-  const headers = document.querySelectorAll('.category-title-main');
-  const allListItems = document.querySelectorAll('.category-list li');
+document.addEventListener("DOMContentLoaded", () => {
+  const headers = document.querySelectorAll(".category-title-main");
+  const allListItems = document.querySelectorAll(".category-list li");
 
   // 1. Функция подсветки
   function highlightFirstItem(navBlock) {
-    allListItems.forEach(li => li.classList.remove('highlight'));
-    const firstItem = navBlock.querySelector('.category-list li');
+    allListItems.forEach((li) => li.classList.remove("highlight"));
+    const firstItem = navBlock.querySelector(".category-list li");
     if (firstItem) {
-      firstItem.classList.add('highlight');
+      firstItem.classList.add("highlight");
     }
   }
 
   // 2. Клик по ЗАГОЛОВКАМ (Открываем меню + Меняем URL)
-  headers.forEach(header => {
-    header.addEventListener('click', () => {
+  headers.forEach((header) => {
+    header.addEventListener("click", () => {
       const currentNav = header.parentNode;
-      
+
       // Если уже открыто — ничего не делаем
-      if (currentNav.classList.contains('active')) return;
+      if (currentNav.classList.contains("active")) return;
 
       // Закрываем остальные
-      document.querySelectorAll('.category-nav').forEach(nav => {
-        nav.classList.remove('active');
+      document.querySelectorAll(".category-nav").forEach((nav) => {
+        nav.classList.remove("active");
       });
 
       // Открываем текущее
-      currentNav.classList.add('active');
+      currentNav.classList.add("active");
       highlightFirstItem(currentNav);
 
       // 🔥 ГЛАВНОЕ ИЗМЕНЕНИЕ ЗДЕСЬ:
       // Если у блока есть ID (например, nav-drinks), мы пишем его в адресную строку
       if (currentNav.id) {
         // history.pushState меняет URL тихо (без прыжка страницы)
-        history.pushState(null, null, '#' + currentNav.id);
+        history.pushState(null, null, "#" + currentNav.id);
       }
     });
-    
   });
 
   // 3. Клик по пунктам
-  allListItems.forEach(item => {
-    item.addEventListener('click', () => {
-      allListItems.forEach(li => li.classList.remove('highlight'));
-      item.classList.add('highlight');
+  allListItems.forEach((item) => {
+    item.addEventListener("click", () => {
+      allListItems.forEach((li) => li.classList.remove("highlight"));
+      item.classList.add("highlight");
     });
   });
 
@@ -90,51 +89,84 @@ document.addEventListener('DOMContentLoaded', () => {
   if (hash) {
     const targetNav = document.querySelector(hash);
     if (targetNav) {
-      const headerBtn = targetNav.querySelector('.category-title-main');
+      const headerBtn = targetNav.querySelector(".category-title-main");
       // Имитируем клик, чтобы запустить логику выше
-      headerBtn.click(); 
-      
+      headerBtn.click();
+
       // Плавный скролл к этому меню
       setTimeout(() => {
-        targetNav.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        targetNav.scrollIntoView({ behavior: "smooth", block: "start" });
       }, 100);
     }
   } else {
     // Если хэша нет, подсвечиваем то, что открыто по умолчанию
-    const defaultActive = document.querySelector('.category-nav.active');
+    const defaultActive = document.querySelector(".category-nav.active");
     if (defaultActive) {
       highlightFirstItem(defaultActive);
     }
   }
-  // --- 👇 ВСТАВИТЬ ЭТОТ КОД В КОНЕЦ ФУНКЦИИ 👇 ---
 
-  // Находим элементы модального окна
-  const modal = document.getElementById("image-modal");
-  const modalImg = document.getElementById("modal-img");
-  const closeSpan = document.querySelector(".close-modal");
+  const slides = document.querySelectorAll(".slide");
+  const dots = document.querySelectorAll(".dot");
+  const btnRight = document.querySelector(".next-btn");
+  const btnLeft = document.querySelector(".prev-btn");
 
-  // 1. Слушаем клики на всём документе (чтобы ловить и слайдер, и баннеры)
-  document.addEventListener('click', function(e) {
-    // Если кликнули по элементу с классом 'zoomable-img'
-    if (e.target.classList.contains('zoomable-img')) {
-      modal.style.display = "flex"; // Показываем окно
-      modalImg.src = e.target.src;  // Подставляем картинку
-    }
-  });
+  if (slides.length > 0) {
+    // Проверка, что слайдер вообще есть на странице
+    let currentSlide = 0;
+    let slideInterval;
 
-  // 2. Закрытие по крестику
-  if (closeSpan) {
-    closeSpan.onclick = function() {
-      modal.style.display = "none";
-    }
+    // Функция переключения
+    const goToSlide = (slideIndex) => {
+      // Зацикливание
+      if (slideIndex >= slides.length) slideIndex = 0;
+      if (slideIndex < 0) slideIndex = slides.length - 1;
+
+      currentSlide = slideIndex;
+
+      // Убираем класс active
+      slides.forEach((s) => s.classList.remove("active"));
+      dots.forEach((d) => d.classList.remove("active"));
+
+      // Добавляем класс active
+      slides[currentSlide].classList.add("active");
+      dots[currentSlide].classList.add("active");
+    };
+
+    // Автоплей
+    const startSlideShow = () => {
+      slideInterval = setInterval(() => {
+        goToSlide(currentSlide + 1);
+      }, 5000); // 5 секунд
+    };
+
+    const stopSlideShow = () => {
+      clearInterval(slideInterval);
+    };
+
+    // События кнопок
+    btnRight.addEventListener("click", () => {
+      stopSlideShow();
+      goToSlide(currentSlide + 1);
+      startSlideShow();
+    });
+
+    btnLeft.addEventListener("click", () => {
+      stopSlideShow();
+      goToSlide(currentSlide - 1);
+      startSlideShow();
+    });
+
+    // События точек
+    dots.forEach((dot, index) => {
+      dot.addEventListener("click", () => {
+        stopSlideShow();
+        goToSlide(index);
+        startSlideShow();
+      });
+    });
+
+    // Запуск
+    startSlideShow();
   }
-
-  // 3. Закрытие по клику на темный фон
-  window.addEventListener('click', function(event) {
-    if (event.target == modal) {
-      modal.style.display = "none";
-    }
-  });
-
-  // --- 👆 КОНЕЦ ВСТАВКИ 👆 ---
 });
