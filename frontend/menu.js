@@ -74,6 +74,7 @@ document.addEventListener('DOMContentLoaded', () => {
         history.pushState(null, null, '#' + currentNav.id);
       }
     });
+    
   });
 
   // 3. Клик по пунктам
@@ -105,4 +106,35 @@ document.addEventListener('DOMContentLoaded', () => {
       highlightFirstItem(defaultActive);
     }
   }
+  // --- 👇 ВСТАВИТЬ ЭТОТ КОД В КОНЕЦ ФУНКЦИИ 👇 ---
+
+  // Находим элементы модального окна
+  const modal = document.getElementById("image-modal");
+  const modalImg = document.getElementById("modal-img");
+  const closeSpan = document.querySelector(".close-modal");
+
+  // 1. Слушаем клики на всём документе (чтобы ловить и слайдер, и баннеры)
+  document.addEventListener('click', function(e) {
+    // Если кликнули по элементу с классом 'zoomable-img'
+    if (e.target.classList.contains('zoomable-img')) {
+      modal.style.display = "flex"; // Показываем окно
+      modalImg.src = e.target.src;  // Подставляем картинку
+    }
+  });
+
+  // 2. Закрытие по крестику
+  if (closeSpan) {
+    closeSpan.onclick = function() {
+      modal.style.display = "none";
+    }
+  }
+
+  // 3. Закрытие по клику на темный фон
+  window.addEventListener('click', function(event) {
+    if (event.target == modal) {
+      modal.style.display = "none";
+    }
+  });
+
+  // --- 👆 КОНЕЦ ВСТАВКИ 👆 ---
 });

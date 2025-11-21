@@ -58,8 +58,11 @@ async function fetchRestaurantInfo() {
     // Елементи з menu.html (Меню)
     setSrc("restaurant-logo-header", data.logo_url);
     setText("restaurant-name-header", data.name);
+    setSrc("marketing-new-pizza", data.marketing.new_pizza)
+    setSrc("marketing-dostavka", data.marketing.dostavka)
+    setSrc("marketing-free_drink", data.marketing.free_drink)
+    setSrc("marketing-comment", data.marketing.comment)
     
-    // Якщо ви розкоментуєте адресу в хедері меню в майбутньому:
     setText("restaurant-address-header", data.address);
 
   } catch (err) {

@@ -362,6 +362,9 @@ body {
   position: relative;
   margin-bottom: 10px;
   cursor: pointer;
+  min-width: 100px;
+  display: inline-block;
+  margin-left:1px;
 }
 .search-bar .fa-search {
   position: absolute;
@@ -429,7 +432,7 @@ body {
 
 .category-title-main {
   text-align: left;
-  min-width: 180px;
+  min-width: 210px;
   display: inline-block;
   display: 10px;
   font-size: 18px;
@@ -558,3 +561,166 @@ body {
   font-weight:bold;
 }
 
+/* 1. НАСТРОЙКА СЕТКИ (LAYOUT) */
+.menu-page-layout {
+  display: grid;
+  /* Две колонки: 300px для меню, остальное (1fr) для контента */
+  grid-template-columns: 300px 1fr; 
+  /* Две строки: авто-высота для баннера, остальное для товаров */
+  grid-template-rows: auto 1fr;     
+  gap: 30px; /* Отступ между блоками */
+  align-items: start;
+}
+
+/* Сайдбар занимает всю левую колонку (с 1 по 3 строку) */
+.menu-sidebar {
+  grid-column: 1;
+  grid-row: 1 / span 2; 
+  
+  /* Фиксация при скролле */
+  position: sticky;
+  top: 20px;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+}
+
+/* Баннер встает в верхнюю правую ячейку */
+#marketing-div {
+  grid-column: 2;
+  grid-row: 1;
+  width: 100%;
+}
+
+/* Список товаров встает под баннером */
+#menu-content-list {
+  grid-column: 2;
+  grid-row: 2;
+  width: 100%;
+}
+
+/* 2. СТИЛИ САМОГО СЛАЙДЕРА */
+.slider-container {
+  position: relative;
+  width: 100%;
+  height: 300px; /* Высота баннера */
+  overflow: hidden;
+  border-radius: 20px; /* Скругление углов */
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.slider-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.slide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.6s ease-in-out;
+}
+
+.slide.active {
+  opacity: 1;
+}
+
+.slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Кнопки */
+.slider-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(255,255,255,0.8);
+  border: none;
+  width: 40px; 
+  height: 40px;
+  border-radius: 50%;
+  cursor: pointer;
+  z-index: 5;
+  transition: 0.3s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.slider-btn:hover { background: #fff; box-shadow: 0 0 10px rgba(0,0,0,0.2); }
+.prev-btn { left: 15px; }
+.next-btn { right: 15px; }
+
+/* Точки */
+.slider-dots {
+  position: absolute;
+  bottom: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  z-index: 5;
+}
+
+.dot {
+  width: 10px; 
+  height: 10px;
+  background: rgba(255,255,255,0.5);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.dot.active {
+  background: #ffd700; /* Желтый активный */
+  transform: scale(1.2);
+}
+
+/* MODAL */
+
+.image-modal {
+  display: none; /* Скрыто */
+  position: fixed; 
+  z-index: 999999; /* Поверх всего */
+  left: 0;
+  top: 0;
+  width: 100%; 
+  height: 100%; 
+  background-color: rgba(0,0,0,0.9); /* Темный фон */
+  backdrop-filter: blur(5px); /* Размытие */
+  justify-content: center; /* Центровка */
+  align-items: center;
+}
+
+/* Картинка внутри */
+.modal-content {
+  max-width: 90%;
+  max-height: 90vh;
+  border-radius: 8px;
+  box-shadow: 0 0 20px rgba(255,215,0, 0.2);
+}
+
+/* Крестик закрытия */
+.close-modal {
+  position: absolute;
+  top: 20px;
+  right: 35px;
+  color: #fff;
+  font-size: 40px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* Класс для картинок, которые можно увеличивать */
+.zoomable-img {
+  cursor: pointer;
+  transition: 0.2s;
+}
+.zoomable-img:hover {
+  opacity: 0.8;
+}

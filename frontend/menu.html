@@ -87,8 +87,43 @@
 </div>
       </aside>
 
-      <section class="menu-content" id="menu-content-list"></section>
+      <section class="menu-content" id="marketing-div">
+        <div class="slider-container">
+  <div class="slider-wrapper">
+    <div class="slide active">
+      <img class="zoomable-img" id="marketing-new-pizza" alt="Реклама: Нова Піцца">
+    </div>
+    <div class="slide">
+      <img class="zoomable-img" id="marketing-dostavka" alt="Реклама: Доставлення">
+    </div>
+    <div class="slide">
+      <img class="zoomable-img" id="marketing-free_drink" alt="Реклама: Безкоштовний напій">
+    </div>
+    <div class="slide">
+      <img id="marketing-comment" alt="Реклама: Ваші коментарі">
+    </div>
+  </div>
+
+  <button class="slider-btn prev-btn"><i class="fas fa-chevron-left"></i></button>
+  <button class="slider-btn next-btn"><i class="fas fa-chevron-right"></i></button>
+
+  <div class="slider-dots">
+    <span class="dot active" data-slide="0"></span>
+    <span class="dot" data-slide="1"></span>
+    <span class="dot" data-slide="2"></span>
+    <span class="dot" data-slide="3"></span>
+  </div>
+</div>
+      </section>
     </main>
+      <section class="menu-content" id="menu-content-list">
+      </section>
+
+      <div id="image-modal" class="image-modal">
+  <span class="close-modal">&times;</span>
+  <img class="modal-content" id="modal-img">
+</div>
+</div>
 
     <script src="menu.js"></script>
     <script src="script.js"></script>

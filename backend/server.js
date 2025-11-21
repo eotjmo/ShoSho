@@ -38,6 +38,7 @@ app.get("/api/about-info", async (req, res) => {
   }
 });
 
+
 // Отдаем статические файлы из папки 'frontend'
 // (Этот код у тебя уже должен быть)
 app.use(express.static(path.join(__dirname, "../frontend")));
