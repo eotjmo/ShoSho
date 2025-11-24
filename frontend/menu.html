@@ -12,13 +12,13 @@
   </head>
   <body>
     <div id="preloader">
-    <div class="loader-content">
-      <div class="spinner"></div>
-      <!-- <p>Завантажуємо смакоту...</p> -->
+      <div class="loader-content">
+        <div class="spinner"></div>
+        <!-- <p>Завантажуємо смакоту...</p> -->
+      </div>
     </div>
-  </div>
     <header class="menu-header">
-      <div class="container menu-header-content">
+      <div class="menu-header-content">
         <a href="index.html" class="logo-link">
           <img
             src="images/logo-shosho.png"
@@ -31,6 +31,16 @@
             <span class="header-address" id="restaurant-address-header"></span>
           </div>
         </a>
+        <div class="header-right">
+          <button class="bookmarks-btn">
+            <i class="fas fa-bookmark"></i>
+            <span>Закладки порожні</span>
+          </button>
+          <!-- <div class="lang-switcher">
+            <span>UA</span>
+            <i class="fas fa-chevron-down"></i>
+          </div> -->
+        </div>
       </div>
     </header>
 
@@ -38,92 +48,95 @@
       <aside class="menu-sidebar">
         <div class="search-bar">
           <i class="fas fa-search"></i>
-          <input type="text" placeholder="Пошук за назвою" />
+          <input type="text" placeholder="Назва страви" />
         </div>
+        <div class="menu-container">
+          <nav class="category-nav active" id="nav-food">
+            <h2 class="category-title-main">Основне Меню?</h2>
+            <ul class="category-list">
+              <li class="highlight">Сезонні Страви</li>
+              <li>Вареники</li>
+              <li>Сніданки</li>
+              <li>Закуски</li>
+              <li>Салати</li>
+              <li>Перші страви</li>
+              <li>Основні страви</li>
+              <li>Тости</li>
+              <li>Млинці</li>
+              <li>Паста</li>
+              <li>Десерти</li>
+              <li>Макарунси</li>
+            </ul>
+          </nav>
 
- <div class="menu-container">
+          <nav class="category-nav" id="nav-drinks">
+            <h2 class="category-title-main">Напої?</h2>
+            <ul class="category-list">
+              <li>Кава</li>
+              <li>Чай</li>
+              <li>Лимонади</li>
+            </ul>
+          </nav>
 
-  <nav class="category-nav active" id="nav-food">
-    <h2 class="category-title-main">
-      Основне Меню?
-    </h2>
-    <ul class="category-list">
-      <li class="highlight">Сезонні Страви</li>
-      <li>Вареники</li>
-      <li>Сніданки</li>
-      <li>Закуски</li>
-      <li>Салати</li>
-      <li>Перші страви</li>
-      <li>Основні страви</li>
-      <li>Тости</li>
-      <li>Млинці</li>
-      <li>Паста</li>
-      <li>Десерти</li>
-      <li>Макарунси</li>
-    </ul>
-  </nav>
-
-  <nav class="category-nav" id="nav-drinks">
-    <h2 class="category-title-main">
-      Напої?
-    </h2>
-    <ul class="category-list">
-      <li>Кава</li>
-      <li>Чай</li>
-      <li>Лимонади</li>
-    </ul>
-  </nav>
-
-  <nav class="category-nav" id="nav-merch">
-    <h2 class="category-title-main">
-      Шо Шо? Мерч
-    </h2>
-    <ul class="category-list">
-      <li>Худі</li>
-      <li>Стікери</li>
-    </ul>
-  </nav>
-
-</div>
+          <nav class="category-nav" id="nav-merch">
+            <h2 class="category-title-main">Шо Шо? Мерч</h2>
+            <ul class="category-list">
+              <li>Худі</li>
+              <li>Стікери</li>
+            </ul>
+          </nav>
+        </div>
       </aside>
 
-      <section class="menu-content" id="marketing-div">
-        <div class="slider-container">
-  <div class="slider-wrapper">
-    <div class="slide active">
-      <img class="zoomable-img" id="marketing-new-pizza" alt="Реклама: Нова Піцца">
-    </div>
-    <div class="slide">
-      <img class="zoomable-img" id="marketing-dostavka" alt="Реклама: Доставлення">
-    </div>
-    <div class="slide">
-      <img class="zoomable-img" id="marketing-free_drink" alt="Реклама: Безкоштовний напій">
-    </div>
-    <div class="slide">
-      <img id="marketing-comment" alt="Реклама: Ваші коментарі">
-    </div>
-  </div>
+      <div class="menu-content-wrapper">
+        <section class="menu-content" id="marketing-div">
+          <div class="slider-container">
+            <div class="slider-wrapper">
+              <div class="slide active">
+                <img
+                  class="zoomable-img"
+                  id="marketing-new-pizza"
+                  alt="Реклама: Нова Піцца"
+                />
+              </div>
+              <div class="slide">
+                <img
+                  class="zoomable-img"
+                  id="marketing-dostavka"
+                  alt="Реклама: Доставлення"
+                />
+              </div>
+              <div class="slide">
+                <img
+                  class="zoomable-img"
+                  id="marketing-free_drink"
+                  alt="Реклама: Безкоштовний напій"
+                />
+              </div>
+              <div class="slide">
+                <img id="marketing-comment" alt="Реклама: Ваші коментарі" />
+              </div>
+            </div>
 
-  <button class="slider-btn prev-btn"><i class="fas fa-chevron-left"></i></button>
-  <button class="slider-btn next-btn"><i class="fas fa-chevron-right"></i></button>
+            <button class="slider-btn prev-btn">
+              <i class="fas fa-chevron-left"></i>
+            </button>
+            <button class="slider-btn next-btn">
+              <i class="fas fa-chevron-right"></i>
+            </button>
 
-  <div class="slider-dots">
-    <span class="dot active" data-slide="0"></span>
-    <span class="dot" data-slide="1"></span>
-    <span class="dot" data-slide="2"></span>
-    <span class="dot" data-slide="3"></span>
-  </div>
-</div>
-      </section>
+            <div class="slider-dots">
+              <span class="dot active" data-slide="0"></span>
+              <span class="dot" data-slide="1"></span>
+              <span class="dot" data-slide="2"></span>
+              <span class="dot" data-slide="3"></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="menu-content" id="menu-content-list"></section>
+      </div>
     </main>
-      <section class="menu-content" id="menu-content-list">
-      </section>
-
-      <div id="image-modal" class="image-modal">
-  <span class="close-modal">&times;</span>
-  <img class="modal-content" id="modal-img">
-</div>
-</div>
 
     <script src="menu.js"></script>
     <script src="script.js"></script>

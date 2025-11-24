@@ -1,3 +1,9 @@
+html,
+body {
+  height: 100%;
+  overflow: hidden; /* Убираем общий скролл страницы */
+}
+
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
     Arial, sans-serif;
@@ -5,6 +11,8 @@ body {
   margin: 0;
   padding: 0;
   color: #333;
+  display: flex;
+  flex-direction: column;
 }
 
 /* DOWNLOAD FROM BACKEND ANIMATION */
@@ -49,8 +57,12 @@ body {
 
 /* Анімація обертання */
 @keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
 /* 1. Верхній банер */
@@ -81,9 +93,12 @@ body {
 
 /* 2. Основний контейнер */
 .container {
-  max-width: 900px;
+  max-width: 1200px; /* Увеличено для меню */
   margin: 0 auto; /* Центрування */
   padding: 0 20px;
+  height: 100%; /* Для правильной работы flex */
+  display: flex;
+  flex-direction: column;
 }
 
 /* 3. Універсальний стиль "Картки" */
@@ -302,14 +317,72 @@ body {
   background: #fff;
   border-bottom: 1px solid #f0f0f0;
   padding: 15px 0;
-  position: sticky; /* Прилипає при прокрутці */
-  top: 0;
+  position: relative;
   z-index: 100;
+  flex-shrink: 0;
 }
+
 .menu-header-content {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: space-between; /* Логотип слева, кнопки справа */
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+  box-sizing: border-box;
+  margin-left: 20%;
+}
+
+/* Правая часть header */
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-right: 24%;
+}
+
+.bookmarks-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: transparent;
+  border: 1px solid #f0f0f0;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.9em;
+  color: #000;
+  transition: all 0.5s;
+}
+
+.bookmarks-btn:hover {
+  background: rgba(255, 255, 255, 0.447);
+  border-color: #ff8800;
+  box-shadow: 0 0 10px rgba(255, 187, 0, 0.3);
+  transition: all 1s;
+}
+
+/* Стиль когда есть закладки */
+.bookmarks-btn.has-items {
+  background: #ffd500;
+  border-color: #ffd500;
+  color: #000;
+}
+
+.bookmarks-btn.has-items:hover {
+  background: #ffc800;
+  border-color: #ffc800;
+  box-shadow: 0 0 15px rgba(255, 200, 0, 0.5);
+}
+
+.bookmarks-btn i {
+  color: #1f1f1f;
+  transition: color 0.3s;
+}
+
+.bookmarks-btn.has-items i {
+  color: #000;
 }
 .logo-link {
   display: flex;
@@ -334,29 +407,7 @@ body {
   color: #555;
 }
 
-/* 2. Макет сторінки меню */
-.menu-page-layout {
-  display: flex;
-  gap: 30px;
-  margin-top: 30px;
-}
-
-/* 3. Лівий сайдбар */
-.menu-sidebar {
-  flex: 1; /* Займе ~30% */
-  min-width: 230px;
-  position: sticky;
-  top: 90px;
-  height: calc(100vh - 110px);
-  overflow-y: auto; /* Додає прокрутку, якщо категорій багато */
-
-  -ms-overflow-style: none;  /* IE и Edge */
-  scrollbar-width: none;  /* Firefox */
-}
-
-.menu-sidebar::-webkit-scrollbar {
-  display: none;
-}
+/* 2. Макет сторінки меню - УДАЛЕНО (используется grid версия ниже) */
 
 .search-bar {
   position: relative;
@@ -364,7 +415,7 @@ body {
   cursor: pointer;
   min-width: 100px;
   display: inline-block;
-  margin-left:1px;
+  margin-left: 1px;
 }
 .search-bar .fa-search {
   position: absolute;
@@ -385,7 +436,7 @@ body {
   cursor: pointer;
 }
 .search-bar input:focus {
-  outline:#f2ff00;
+  outline: #f2ff00;
   border-color: #ffc800;
   border: 2px solid #ffc800;
   background: #fff;
@@ -423,7 +474,7 @@ body {
 
 /* Основной контейнер и шрифт */
 .menu-container {
-  font-family: 'Arial', sans-serif;
+  font-family: "Arial", sans-serif;
   width: 300px;
   margin: 2px;
   scrollbar-width: none; /* Firefox */
@@ -461,7 +512,7 @@ body {
   list-style: none;
   padding: 1px 40px; /* Отступ списка от края */
   margin: 0;
-  
+
   /* Механизм скрытия/показа */
   max-height: 0;
   overflow: hidden;
@@ -486,7 +537,7 @@ body {
 
 .category-list li:hover {
   opacity: 0.7;
-  color:#ffb700;
+  color: #ffb700;
   /* font-weight: bold; */
 }
 
@@ -557,45 +608,161 @@ body {
 
 /*  */
 
-#restaurant-name-header, #restaurant-address-header {
-  font-weight:bold;
+#restaurant-name-header,
+#restaurant-address-header {
+  font-weight: bold;
 }
 
 /* 1. НАСТРОЙКА СЕТКИ (LAYOUT) */
 .menu-page-layout {
   display: grid;
   /* Две колонки: 300px для меню, остальное (1fr) для контента */
-  grid-template-columns: 300px 1fr; 
+  grid-template-columns: 300px 1fr;
   /* Две строки: авто-высота для баннера, остальное для товаров */
-  grid-template-rows: auto 1fr;     
+  grid-template-rows: 1fr;
   gap: 30px; /* Отступ между блоками */
   align-items: start;
+
+  /* Фиксированная высота для контейнера */
+  flex: 1; /* Занимает оставшееся пространство после header */
+  overflow: hidden; /* Убираем общий скролл */
+  min-height: 0; /* Важно для flex */
+
+  /* Отступ сверху от header */
+  margin-top: 30px;
 }
 
 /* Сайдбар занимает всю левую колонку (с 1 по 3 строку) */
 .menu-sidebar {
   grid-column: 1;
-  grid-row: 1 / span 2; 
-  
-  /* Фиксация при скролле */
-  position: sticky;
-  top: 20px;
-  max-height: calc(100vh - 40px);
+  grid-row: 1 / span 2;
+
+  /* Flex контейнер */
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Поле поиска в сайдбаре - фиксировано вверху */
+.menu-sidebar .search-bar {
+  flex-shrink: 0;
+  margin-bottom: 10px;
+}
+
+/* Контейнер меню - скроллится */
+.menu-sidebar .menu-container {
+  flex: 1;
   overflow-y: auto;
+  overflow-x: hidden;
+  min-height: 0; /* Важно для flex */
+
+  /* Стилизация скроллбара */
+  -ms-overflow-style: none; /* IE и Edge */
+  scrollbar-width: thin; /* Firefox - тонкий скроллбар */
+}
+
+.menu-sidebar .menu-container::-webkit-scrollbar {
+  width: 6px;
+}
+
+.menu-sidebar .menu-container::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 10px;
+}
+
+.menu-sidebar .menu-container::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 10px;
+}
+
+.menu-sidebar .menu-container::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+
+.menu-sidebar .menu-container::-webkit-scrollbar {
+  width: 6px; /* Тонкий скроллбар для Chrome/Safari */
+}
+
+.menu-sidebar .menu-container::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 10px;
+}
+
+.menu-sidebar .menu-container::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 10px;
+}
+
+.menu-sidebar .menu-container::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+
+/* Контейнер для правой части (реклама + товары) */
+.menu-content-wrapper {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-height: 0; /* Важно для flex */
+
+  /* Стилизация скроллбара */
+  -ms-overflow-style: none; /* IE и Edge */
+  scrollbar-width: thin; /* Firefox */
+}
+
+.menu-content-wrapper::-webkit-scrollbar {
+  width: 6px;
+}
+
+.menu-content-wrapper::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 10px;
+}
+
+.menu-content-wrapper::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 10px;
+}
+
+.menu-content-wrapper::-webkit-scrollbar-thumb:hover {
+  background: #555;
 }
 
 /* Баннер встает в верхнюю правую ячейку */
 #marketing-div {
-  grid-column: 2;
-  grid-row: 1;
+  flex-shrink: 0; /* Не сжимается при скролле */
   width: 100%;
+  margin-bottom: 20px;
 }
 
 /* Список товаров встает под баннером */
 #menu-content-list {
-  grid-column: 2;
-  grid-row: 2;
+  flex: 1; /* Занимает оставшееся пространство */
   width: 100%;
+  min-height: 0; /* Важно для flex */
+}
+
+/* Заголовок категории товаров */
+#menu-content-list::before {
+  content: attr(data-category);
+  display: block;
+  font-size: 1.5em;
+  font-weight: bold;
+  color: #000;
+  margin-bottom: 20px;
+}
+
+/* Если нужно добавить заголовок через JS */
+.menu-category-title {
+  font-size: 1.5em;
+  font-weight: bold;
+  color: #000;
+  margin-bottom: 20px;
+  margin-top: 0;
 }
 
 /* 2. СТИЛИ САМОГО СЛАЙДЕРА */
@@ -605,7 +772,7 @@ body {
   height: 300px; /* Высота баннера */
   overflow: hidden;
   border-radius: 20px; /* Скругление углов */
-  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
 .slider-wrapper {
@@ -639,9 +806,9 @@ body {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  background: rgba(255,255,255,0.8);
+  background: rgba(255, 255, 255, 0.8);
   border: none;
-  width: 40px; 
+  width: 40px;
   height: 40px;
   border-radius: 50%;
   cursor: pointer;
@@ -652,9 +819,16 @@ body {
   justify-content: center;
 }
 
-.slider-btn:hover { background: #fff; box-shadow: 0 0 10px rgba(0,0,0,0.2); }
-.prev-btn { left: 15px; }
-.next-btn { right: 15px; }
+.slider-btn:hover {
+  background: #fff;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+}
+.prev-btn {
+  left: 15px;
+}
+.next-btn {
+  right: 15px;
+}
 
 /* Точки */
 .slider-dots {
@@ -668,9 +842,9 @@ body {
 }
 
 .dot {
-  width: 10px; 
+  width: 10px;
   height: 10px;
-  background: rgba(255,255,255,0.5);
+  background: rgba(255, 255, 255, 0.5);
   border-radius: 50%;
   cursor: pointer;
   transition: 0.3s;
@@ -685,13 +859,13 @@ body {
 
 .image-modal {
   display: none; /* Скрыто */
-  position: fixed; 
+  position: fixed;
   z-index: 999999; /* Поверх всего */
   left: 0;
   top: 0;
-  width: 100%; 
-  height: 100%; 
-  background-color: rgba(0,0,0,0.9); /* Темный фон */
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.9); /* Темный фон */
   backdrop-filter: blur(5px); /* Размытие */
   justify-content: center; /* Центровка */
   align-items: center;
@@ -702,7 +876,7 @@ body {
   max-width: 90%;
   max-height: 90vh;
   border-radius: 8px;
-  box-shadow: 0 0 20px rgba(255,215,0, 0.2);
+  box-shadow: 0 0 20px rgba(255, 215, 0, 0.2);
 }
 
 /* Крестик закрытия */
@@ -723,4 +897,170 @@ body {
 }
 .zoomable-img:hover {
   opacity: 0.8;
+}
+
+/* =========================================
+   СТИЛИ ДЛЯ КАРТОЧЕК ТОВАРОВ (menu-item-card)
+   ========================================= */
+
+.menu-item-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  transition: box-shadow 0.5s ease;
+  transition: border 0.5s ease;
+  border: 2px solid #ff880000;
+}
+
+.menu-item-card:hover {
+  box-shadow: 0 4px 12px rgba(255, 196, 0, 0.107);
+  transition: all 0.5s;
+  cursor: pointer;
+  border-color: #ffd500;
+  border: 2px solid #ffd500;
+  /* transition: box-shadow 0.5s ease;
+  transition: border 0.5s ease; */
+}
+
+.item-content {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.item-info {
+  flex: 1;
+  min-width: 0; /* Позволяет тексту обрезаться при необходимости */
+}
+
+.item-name {
+  font-size: 1.5em;
+  font-weight: bold;
+  color: #000;
+  margin: 0 0 8px 0;
+  line-height: 1.2;
+}
+
+.item-subtitle {
+  font-size: 1.1em;
+  font-weight: bold;
+  color: #000;
+  margin: 0 0 12px 0;
+  line-height: 1.2;
+}
+
+.item-price {
+  font-size: 1.3em;
+  font-weight: bold;
+  color: #000;
+  margin: 0 0 12px 0;
+}
+
+.item-description {
+  font-size: 0.95em;
+  color: #666;
+  margin: 0 0 8px 0;
+  line-height: 1.5;
+}
+
+.item-weight {
+  font-size: 0.85em;
+  color: #888;
+  display: block;
+  margin-top: 8px;
+}
+
+.item-tags {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.item-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  background-color: #ffe5e5;
+  border-radius: 12px;
+  font-size: 0.85em;
+  color: #000;
+  font-weight: 500;
+}
+
+.item-image-wrapper {
+  position: relative;
+  flex-shrink: 0;
+  width: 150px;
+  height: 150px;
+  border-radius: 12px;
+  overflow: hidden;
+  background-color: #4caf50; /* Зеленый фон как на скриншоте */
+}
+
+.item-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.item-image-placeholder {
+  width: 100%;
+  height: 100%;
+  background-color: #e0e0e0;
+}
+
+.item-bookmark-btn {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #fff;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  transition: all 0.2s ease;
+  z-index: 2;
+}
+
+.item-bookmark-btn:hover {
+  background: #ffffff;
+  transform: scale(1.1);
+}
+.item-bookmark-btn.active {
+  background: #ffd500;
+  transform: scale(1.1);
+}
+.item-bookmark-btn i {
+  color: #000000;
+  font-size: 1em;
+}
+
+.item-bookmark-btn.active i {
+  color: #000000;
+}
+
+/* Адаптивность для мобильных */
+@media (max-width: 768px) {
+  .item-content {
+    flex-direction: column;
+  }
+
+  .item-image-wrapper {
+    width: 100%;
+    height: 200px;
+  }
+
+  .item-name {
+    font-size: 1.3em;
+  }
 }

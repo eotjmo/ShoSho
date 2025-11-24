@@ -38,6 +38,35 @@ app.get("/api/about-info", async (req, res) => {
   }
 });
 
+// 3. СОЗДАЕМ ЭНДПОИНТ /api/menu
+app.get("/api/menu", async (req, res) => {
+  console.log("Запрос к /api/menu получен");
+  try {
+    // Проверяем, что база данных подключена
+    if (!db) {
+      console.error("База данных не подключена!");
+      return res.status(500).json({ error: "База данных не подключена" });
+    }
+
+    console.log("Получаем товары из коллекции Menu...");
+    // Получаем все товары из коллекции 'Menu'
+    const menuItems = await db.collection("Menu").find({}).toArray();
+    
+    console.log(`Найдено товаров: ${menuItems.length}`);
+    
+    // Преобразуем _id в строку для корректной сериализации
+    const formattedItems = menuItems.map(item => ({
+      ...item,
+      _id: item._id.toString()
+    }));
+    
+    // Возвращаем массив (даже если он пустой)
+    res.json(formattedItems);
+  } catch (err) {
+    console.error("Ошибка при получении меню:", err);
+    res.status(500).json({ error: "Ошибка при получении меню", details: err.message });
+  }
+});
 
 // Отдаем статические файлы из папки 'frontend'
 // (Этот код у тебя уже должен быть)
@@ -47,5 +76,8 @@ app.use(express.static(path.join(__dirname, "../frontend")));
 connectToDb().then(() => {
   app.listen(port, () => {
     console.log(`Сервер запущен на http://localhost:${port}`);
+    console.log("Доступные эндпоинты:");
+    console.log("  - GET /api/about-info");
+    console.log("  - GET /api/menu");
   });
 });
