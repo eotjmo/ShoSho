@@ -54,18 +54,17 @@
           <nav class="category-nav active" id="nav-food">
             <h2 class="category-title-main">Основне Меню?</h2>
             <ul class="category-list">
-              <li class="highlight">Сезонні Страви</li>
-              <li>Вареники</li>
+              <li class="highlight">Основні страви</li>
+              <li>Перші страви</li>
               <li>Сніданки</li>
+              <li>Вареники</li>
+              <li>Бургери</li>
               <li>Закуски</li>
               <li>Салати</li>
-              <li>Перші страви</li>
-              <li>Основні страви</li>
-              <li>Тости</li>
               <li>Млинці</li>
-              <li>Паста</li>
+              <li>Гарніри</li>
               <li>Десерти</li>
-              <li>Макарунси</li>
+              <li>Десерти без цукру</li>
             </ul>
           </nav>
 
@@ -89,7 +88,7 @@
       </aside>
 
       <div class="menu-content-wrapper">
-        <section class="menu-content" id="marketing-div">
+        <section id="marketing-div">
           <div class="slider-container">
             <div class="slider-wrapper">
               <div class="slide active">
@@ -137,6 +136,50 @@
         <section class="menu-content" id="menu-content-list"></section>
       </div>
     </main>
+
+    <!-- Модальное окно для товара -->
+    <div id="product-modal" class="product-modal">
+      <div class="modal-overlay"></div>
+      <div class="modal-content-wrapper">
+        <button class="modal-close-btn" aria-label="Закрити">
+          <i class="fas fa-times"></i>
+        </button>
+        <div class="modal-content">
+          <div class="modal-image-section">
+            <img
+              id="modal-product-image"
+              src=""
+              alt=""
+              class="modal-product-image"
+            />
+          </div>
+          <div class="modal-info-section">
+            <h2 id="modal-product-name" class="modal-product-name"></h2>
+            <h3 id="modal-product-subtitle" class="modal-product-subtitle"></h3>
+            <div class="modal-price-section">
+              <span id="modal-product-price" class="modal-product-price"></span>
+              <span
+                id="modal-product-weight"
+                class="modal-product-weight"
+              ></span>
+            </div>
+            <p
+              id="modal-product-description"
+              class="modal-product-description"
+            ></p>
+            <div id="modal-product-tags" class="modal-product-tags"></div>
+            <button
+              class="modal-bookmark-btn"
+              id="modal-bookmark-btn"
+              aria-label="Додати в закладки"
+            >
+              <i class="fas fa-bookmark"></i>
+              <span>Додати в закладки</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <script src="menu.js"></script>
     <script src="script.js"></script>

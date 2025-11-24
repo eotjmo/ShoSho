@@ -1,7 +1,167 @@
+// ============================================
+// ФУНКЦИИ ДЛЯ МОДАЛЬНОГО ОКНА ТОВАРА
+// ============================================
+
+// Открыть модальное окно с информацией о товаре
+function openProductModal(item) {
+  const modal = document.getElementById("product-modal");
+  if (!modal) return;
+
+  // Заполняем данные товара
+  document.getElementById("modal-product-name").textContent = item.name || "";
+  document.getElementById("modal-product-subtitle").textContent =
+    item.subtitle || "";
+  document.getElementById("modal-product-price").textContent = `${
+    item.price || 0
+  } ₴`;
+  document.getElementById("modal-product-weight").textContent =
+    item.weight || "";
+  document.getElementById("modal-product-description").textContent =
+    item.description || "";
+
+  // Устанавливаем изображение
+  const modalImage = document.getElementById("modal-product-image");
+  if (item.image_url) {
+    modalImage.src = item.image_url;
+    modalImage.alt = item.name || "";
+  } else {
+    modalImage.src = "";
+    modalImage.alt = "";
+  }
+
+  // Добавляем теги
+  const tagsContainer = document.getElementById("modal-product-tags");
+  tagsContainer.innerHTML = "";
+  if (item.tags && item.tags.length > 0) {
+    item.tags.forEach((tag) => {
+      const icon =
+        tag === "New"
+          ? "🔥"
+          : tag === "Алергени"
+          ? "🚨"
+          : tag === "Українське"
+          ? "🍽️"
+          : tag === "Бестселер"
+          ? "👑"
+          : "";
+      const tagElement = document.createElement("span");
+      tagElement.className = "item-tag";
+      tagElement.textContent = `${icon} ${tag}`;
+      tagsContainer.appendChild(tagElement);
+    });
+  }
+
+  // Обновляем кнопку закладки
+  updateModalBookmarkButton(item._id);
+
+  // Сохраняем ID товара для кнопки закладки
+  const modalBookmarkBtn = document.getElementById("modal-bookmark-btn");
+  modalBookmarkBtn.setAttribute("data-item-id", item._id);
+
+  // Сохраняем данные товара для использования в кнопке закладки
+  window.currentModalItem = item;
+
+  // Открываем модальное окно
+  modal.classList.add("active");
+  document.body.style.overflow = "hidden"; // Блокируем скролл страницы
+}
+
+// Закрыть модальное окно
+function closeProductModal() {
+  const modal = document.getElementById("product-modal");
+  if (modal) {
+    modal.classList.remove("active");
+    document.body.style.overflow = ""; // Восстанавливаем скролл
+  }
+}
+
+// Обновить состояние кнопки закладки в модальном окне
+function updateModalBookmarkButton(itemId) {
+  const modalBookmarkBtn = document.getElementById("modal-bookmark-btn");
+  if (!modalBookmarkBtn) return;
+
+  const isBookmarked = isInBookmarks(itemId);
+  if (isBookmarked) {
+    modalBookmarkBtn.classList.add("active");
+    modalBookmarkBtn.querySelector("span").textContent = "Видалити з закладок";
+  } else {
+    modalBookmarkBtn.classList.remove("active");
+    modalBookmarkBtn.querySelector("span").textContent = "Додати в закладки";
+  }
+}
+
 // Чекаємо, поки завантажиться сторінка menu.html
 document.addEventListener("DOMContentLoaded", function () {
-  fetchAndRenderMenu(); // Одразу завантажуємо та малюємо меню
   updateBookmarksCounter(); // Обновляем счетчик закладок при загрузке
+
+  // Загружаем товары для первой подсвеченной категории или все товары
+  const highlightedCategory = document.querySelector(
+    ".category-list li.highlight"
+  );
+  if (highlightedCategory) {
+    const categoryName = highlightedCategory.textContent.trim();
+    fetchAndRenderMenu(categoryName);
+  } else {
+    fetchAndRenderMenu(); // Загружаем все товары, если нет подсвеченной категории
+  }
+
+  // Обработчики для модального окна
+  const modal = document.getElementById("product-modal");
+  const closeBtn = document.querySelector(".modal-close-btn");
+  const overlay = document.querySelector(".modal-overlay");
+  const modalBookmarkBtn = document.getElementById("modal-bookmark-btn");
+
+  // Закрытие по клику на крестик
+  if (closeBtn) {
+    closeBtn.addEventListener("click", closeProductModal);
+  }
+
+  // Закрытие по клику на overlay
+  if (overlay) {
+    overlay.addEventListener("click", closeProductModal);
+  }
+
+  // Закрытие по Escape
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && modal?.classList.contains("active")) {
+      closeProductModal();
+    }
+  });
+
+  // Обработчик кнопки закладки в модальном окне
+  if (modalBookmarkBtn) {
+    modalBookmarkBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const itemId = modalBookmarkBtn.getAttribute("data-item-id");
+      if (!itemId) return;
+
+      if (modalBookmarkBtn.classList.contains("active")) {
+        // Удаляем из закладок
+        removeFromBookmarks(itemId);
+        updateModalBookmarkButton(itemId);
+        // Обновляем кнопку на карточке
+        const cardBookmarkBtn = document.querySelector(
+          `.item-bookmark-btn[data-item-id="${itemId}"]`
+        );
+        if (cardBookmarkBtn) {
+          cardBookmarkBtn.classList.remove("active");
+        }
+      } else {
+        // Добавляем в закладки - нужно получить данные товара из localStorage или из текущего списка
+        // Для этого сохраним данные товара при открытии модального окна
+        const itemData = window.currentModalItem || {};
+        addToBookmarks(itemId, itemData);
+        updateModalBookmarkButton(itemId);
+        // Обновляем кнопку на карточке
+        const cardBookmarkBtn = document.querySelector(
+          `.item-bookmark-btn[data-item-id="${itemId}"]`
+        );
+        if (cardBookmarkBtn) {
+          cardBookmarkBtn.classList.add("active");
+        }
+      }
+    });
+  }
 });
 
 // ============================================
@@ -72,7 +232,8 @@ function updateBookmarksCounter() {
   }
 }
 
-async function fetchAndRenderMenu() {
+// Функция для загрузки и отображения меню по категории
+async function fetchAndRenderMenu(category = null) {
   const menuContainer = document.getElementById("menu-content-list");
 
   if (!menuContainer) {
@@ -81,8 +242,11 @@ async function fetchAndRenderMenu() {
   }
 
   try {
-    // 1. Стукаємо на наш API-ендпоінт
-    const response = await fetch("/api/menu");
+    // 1. Формируем URL с параметром category, если он указан
+    const url = category
+      ? `/api/menu?category=${encodeURIComponent(category)}`
+      : "/api/menu";
+    const response = await fetch(url);
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
@@ -100,10 +264,23 @@ async function fetchAndRenderMenu() {
     // Очищаємо контейнер
     menuContainer.innerHTML = "";
 
+    // Добавляем заголовок категории
+    if (category) {
+      const categoryTitle = document.createElement("h2");
+      categoryTitle.className = "menu-category-title";
+      categoryTitle.textContent = category;
+      menuContainer.appendChild(categoryTitle);
+    }
+
     // Если товаров нет, показываем сообщение
     if (!menuItems || menuItems.length === 0) {
-      menuContainer.innerHTML =
-        "<p style='text-align: center; color: #888; padding: 40px;'>Меню поки що порожнє</p>";
+      const emptyMsg = document.createElement("p");
+      emptyMsg.style.cssText =
+        "text-align: center; color: #888; padding: 40px;";
+      emptyMsg.textContent = category
+        ? `Товарів у категорії "${category}" поки що немає`
+        : "Меню поки що порожнє";
+      menuContainer.appendChild(emptyMsg);
       return;
     }
 
@@ -119,7 +296,16 @@ async function fetchAndRenderMenu() {
       if (item.tags && item.tags.length > 0) {
         tagsHTML = '<div class="item-tags">';
         item.tags.forEach((tag) => {
-          const icon = tag === "New" ? "🔥" : tag === "Алергени" ? "🚨" : "";
+          const icon =
+            tag === "New"
+              ? "🔥"
+              : tag === "Алергени"
+              ? "🚨"
+              : tag === "Українське"
+              ? "🍽️"
+              : tag === "Бестселер"
+              ? "👑"
+              : "";
           tagsHTML += `<span class="item-tag">${icon} ${tag}</span>`;
         });
         tagsHTML += "</div>";
@@ -170,6 +356,14 @@ async function fetchAndRenderMenu() {
       // Додаємо картку на сторінку
       menuContainer.appendChild(itemCard);
 
+      // Добавляем обработчик клика на карточку товара
+      itemCard.addEventListener("click", (e) => {
+        // Не открываем модальное окно при клике на кнопку закладки
+        if (!e.target.closest(".item-bookmark-btn")) {
+          openProductModal(item);
+        }
+      });
+
       // Добавляем обработчик для кнопки закладки
       const bookmarkBtn = itemCard.querySelector(".item-bookmark-btn");
       if (bookmarkBtn) {
@@ -181,10 +375,14 @@ async function fetchAndRenderMenu() {
             // Удаляем из закладок
             removeFromBookmarks(itemId);
             bookmarkBtn.classList.remove("active");
+            // Обновляем кнопку в модальном окне, если оно открыто
+            updateModalBookmarkButton(itemId);
           } else {
             // Добавляем в закладки
             addToBookmarks(itemId, item);
             bookmarkBtn.classList.add("active");
+            // Обновляем кнопку в модальном окне, если оно открыто
+            updateModalBookmarkButton(itemId);
           }
         });
       }
@@ -234,11 +432,20 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // 3. Клик по пунктам
+  // 3. Клик по пунктам категорий - загружаем товары по категории
   allListItems.forEach((item) => {
     item.addEventListener("click", () => {
+      // Убираем подсветку со всех пунктов
       allListItems.forEach((li) => li.classList.remove("highlight"));
+      // Подсвечиваем выбранный пункт
       item.classList.add("highlight");
+
+      // Получаем название категории из текста элемента
+      const categoryName = item.textContent.trim();
+      console.log("Выбрана категория:", categoryName);
+
+      // Загружаем товары для выбранной категории
+      fetchAndRenderMenu(categoryName);
     });
   });
 

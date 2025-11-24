@@ -38,7 +38,7 @@ app.get("/api/about-info", async (req, res) => {
   }
 });
 
-// 3. СОЗДАЕМ ЭНДПОИНТ /api/menu
+// 3. СОЗДАЕМ ЭНДПОИНТ /api/menu (все товары или по категории)
 app.get("/api/menu", async (req, res) => {
   console.log("Запрос к /api/menu получен");
   try {
@@ -48,9 +48,15 @@ app.get("/api/menu", async (req, res) => {
       return res.status(500).json({ error: "База данных не подключена" });
     }
 
-    console.log("Получаем товары из коллекции Menu...");
-    // Получаем все товары из коллекции 'Menu'
-    const menuItems = await db.collection("Menu").find({}).toArray();
+    // Получаем параметр category из query string
+    const category = req.query.category;
+    
+    // Формируем запрос: если есть category, фильтруем по ней
+    const query = category ? { category: category } : {};
+    
+    console.log(`Получаем товары из коллекции Menu${category ? ` (категория: ${category})` : ''}...`);
+    // Получаем товары из коллекции 'Menu'
+    const menuItems = await db.collection("Menu").find(query).toArray();
     
     console.log(`Найдено товаров: ${menuItems.length}`);
     

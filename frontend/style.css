@@ -94,11 +94,13 @@ body {
 /* 2. Основний контейнер */
 .container {
   max-width: 1200px; /* Увеличено для меню */
+  width: 100%; /* Фиксированная ширина */
   margin: 0 auto; /* Центрування */
   padding: 0 20px;
   height: 100%; /* Для правильной работы flex */
   display: flex;
   flex-direction: column;
+  box-sizing: border-box; /* Учитываем padding в ширине */
 }
 
 /* 3. Універсальний стиль "Картки" */
@@ -331,7 +333,7 @@ body {
   margin: 0 auto;
   padding: 0 20px;
   box-sizing: border-box;
-  margin-left: 20%;
+  margin-left: 11%;
 }
 
 /* Правая часть header */
@@ -339,7 +341,7 @@ body {
   display: flex;
   align-items: center;
   gap: 15px;
-  margin-right: 24%;
+  margin-right: 0%;
 }
 
 .bookmarks-btn {
@@ -358,7 +360,7 @@ body {
 
 .bookmarks-btn:hover {
   background: rgba(255, 255, 255, 0.447);
-  border-color: #ff8800;
+  border-color: #ffe600;
   box-shadow: 0 0 10px rgba(255, 187, 0, 0.3);
   transition: all 1s;
 }
@@ -627,6 +629,8 @@ body {
   flex: 1; /* Занимает оставшееся пространство после header */
   overflow: hidden; /* Убираем общий скролл */
   min-height: 0; /* Важно для flex */
+  max-height: calc(100vh - 150px); /* Фиксируем максимальную высоту */
+  height: calc(100vh - 150px); /* Фиксируем высоту */
 
   /* Отступ сверху от header */
   margin-top: 30px;
@@ -705,6 +709,7 @@ body {
   display: flex;
   flex-direction: column;
   height: 100%;
+  max-height: 100%; /* Фиксируем максимальную высоту */
   overflow-y: auto;
   overflow-x: hidden;
   min-height: 0; /* Важно для flex */
@@ -736,7 +741,13 @@ body {
 #marketing-div {
   flex-shrink: 0; /* Не сжимается при скролле */
   width: 100%;
-  margin-bottom: 20px;
+  margin-bottom: 0; /* Убран отступ снизу */
+  height: 300px; /* Фиксированная высота слайдера */
+  min-height: 300px;
+  max-height: 300px;
+  display: flex;
+  justify-content: center; /* Центрируем слайдер */
+  align-items: center;
 }
 
 /* Список товаров встает под баннером */
@@ -744,6 +755,7 @@ body {
   flex: 1; /* Занимает оставшееся пространство */
   width: 100%;
   min-height: 0; /* Важно для flex */
+  /* Убираем overflow, скролл будет на уровне menu-content-wrapper */
 }
 
 /* Заголовок категории товаров */
@@ -760,15 +772,20 @@ body {
 .menu-category-title {
   font-size: 1.5em;
   font-weight: bold;
-  color: #000;
-  margin-bottom: 20px;
-  margin-top: 0;
+  color: #000000; /* Синий цвет */
+  text-align: center; /* Центрирование */
+  margin: 0 0 20px 0; /* Убран верхний отступ, оставлен только нижний */
+  padding: 15px 0; /* Внутренние отступы */
+  border-top: 1px solid #f0f0f0; /* Серая линия сверху */
+  border-bottom: 1px solid #f0f0f0; /* Серая линия снизу */
+  position: relative;
 }
 
 /* 2. СТИЛИ САМОГО СЛАЙДЕРА */
 .slider-container {
   position: relative;
-  width: 100%;
+  width: 85%; /* Уменьшена ширина слайдера */
+  max-width: 900px; /* Максимальная ширина */
   height: 300px; /* Высота баннера */
   overflow: hidden;
   border-radius: 20px; /* Скругление углов */
@@ -900,6 +917,240 @@ body {
 }
 
 /* =========================================
+   МОДАЛЬНОЕ ОКНО ДЛЯ ТОВАРА
+   ========================================= */
+
+.product-modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 10000;
+  overflow-y: auto;
+}
+
+.product-modal.active {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(5px);
+}
+
+.modal-content-wrapper {
+  position: relative;
+  width: 90%;
+  max-width: 900px;
+  margin: 40px auto;
+  z-index: 10001;
+  animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+  from {
+    transform: translateY(50px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.modal-close-btn {
+  position: absolute;
+  top: -40px;
+  right: 0;
+  background: rgba(255, 255, 255, 0.9);
+  border: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10002;
+  transition: all 0.3s ease;
+  color: #333;
+  font-size: 20px;
+}
+
+.modal-close-btn:hover {
+  background: #fff;
+  transform: rotate(90deg);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.modal-content {
+  background: #fff;
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  display: flex;
+  flex-direction: column;
+  max-height: 90vh;
+}
+
+.modal-image-section {
+  width: 100%;
+  height: 300px;
+  overflow: hidden;
+  background: #4caf50;
+  position: relative;
+}
+
+.modal-product-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.modal-info-section {
+  padding: 30px;
+  overflow-y: auto;
+  max-height: calc(90vh - 300px);
+}
+
+.modal-product-name {
+  font-size: 2em;
+  font-weight: bold;
+  color: #000;
+  margin: 0 0 10px 0;
+}
+
+.modal-product-subtitle {
+  font-size: 1.3em;
+  font-weight: bold;
+  color: #000;
+  margin: 0 0 20px 0;
+}
+
+.modal-price-section {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.modal-product-price {
+  font-size: 1.8em;
+  font-weight: bold;
+  color: #000;
+}
+
+.modal-product-weight {
+  font-size: 1em;
+  color: #888;
+}
+
+.modal-product-description {
+  font-size: 1.1em;
+  color: #666;
+  line-height: 1.6;
+  margin: 0 0 20px 0;
+}
+
+.modal-product-tags {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 30px;
+}
+
+.modal-product-tags .item-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  background-color: #ffe5e5;
+  border-radius: 12px;
+  font-size: 0.9em;
+  color: #000;
+  font-weight: 500;
+}
+
+.modal-bookmark-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 24px;
+  background: #ffd500;
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 1em;
+  font-weight: 600;
+  color: #000;
+  transition: all 0.3s ease;
+  width: 100%;
+  justify-content: center;
+}
+
+.modal-bookmark-btn:hover {
+  background: #ffc800;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(255, 200, 0, 0.4);
+}
+
+.modal-bookmark-btn.active {
+  background: #ffd500;
+}
+
+.modal-bookmark-btn.active i {
+  color: #000;
+}
+
+/* Адаптивность */
+@media (max-width: 768px) {
+  .modal-content-wrapper {
+    width: 95%;
+    margin: 20px auto;
+  }
+
+  .modal-content {
+    flex-direction: column;
+  }
+
+  .modal-image-section {
+    height: 200px;
+  }
+
+  .modal-info-section {
+    padding: 20px;
+    max-height: calc(90vh - 200px);
+  }
+
+  .modal-product-name {
+    font-size: 1.5em;
+  }
+
+  .modal-product-subtitle {
+    font-size: 1.1em;
+  }
+}
+
+/* =========================================
    СТИЛИ ДЛЯ КАРТОЧЕК ТОВАРОВ (menu-item-card)
    ========================================= */
 
@@ -912,6 +1163,7 @@ body {
   transition: box-shadow 0.5s ease;
   transition: border 0.5s ease;
   border: 2px solid #ff880000;
+  cursor: pointer; /* Курсор указывает, что можно кликнуть */
 }
 
 .menu-item-card:hover {
