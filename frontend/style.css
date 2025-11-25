@@ -741,7 +741,7 @@ body {
 #marketing-div {
   flex-shrink: 0; /* Не сжимается при скролле */
   width: 100%;
-  margin-bottom: 0; /* Убран отступ снизу */
+  margin-bottom: 30px; /* Убран отступ снизу */
   height: 300px; /* Фиксированная высота слайдера */
   min-height: 300px;
   max-height: 300px;
@@ -758,27 +758,32 @@ body {
   /* Убираем overflow, скролл будет на уровне menu-content-wrapper */
 }
 
-/* Заголовок категории товаров */
-#menu-content-list::before {
-  content: attr(data-category);
-  display: block;
-  font-size: 1.5em;
-  font-weight: bold;
-  color: #000;
-  margin-bottom: 20px;
+/* Секція категорії товарів */
+.menu-category-section {
+  margin-bottom: 40px;
+  scroll-margin-top: 20px; /* Відступ зверху при скролі */
 }
 
-/* Если нужно добавить заголовок через JS */
+.menu-category-section:first-child .menu-category-title {
+  border-top: none;
+}
+
+/* Заголовок категории товаров */
 .menu-category-title {
   font-size: 1.5em;
   font-weight: bold;
-  color: #000000; /* Синий цвет */
-  text-align: center; /* Центрирование */
-  margin: 0 0 20px 0; /* Убран верхний отступ, оставлен только нижний */
-  padding: 15px 0; /* Внутренние отступы */
-  border-top: 1px solid #f0f0f0; /* Серая линия сверху */
-  border-bottom: 1px solid #f0f0f0; /* Серая линия снизу */
+  color: #000000;
+  text-align: center;
+  margin: 0 0 20px 0;
+  padding: 15px 0;
+  border-top: 1px solid #f0f0f0;
+  border-bottom: 1px solid #f0f0f0;
   position: relative;
+  position: sticky;
+  top: 0;
+  background: #fff;
+  z-index: 10;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
 }
 
 /* 2. СТИЛИ САМОГО СЛАЙДЕРА */
@@ -1297,7 +1302,7 @@ body {
   color: #000;
 }
 
-/* Адаптивность */
+/* Адаптивність */
 @media (max-width: 768px) {
   .modal-content-wrapper {
     width: 95%;
@@ -1516,7 +1521,7 @@ body {
 }
 
 .bookmarks-modal-content {
-  background: #fff;
+  background: #ffffff;
   border-radius: 20px;
   overflow: hidden;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
@@ -1592,7 +1597,7 @@ body {
 
 .bookmark-item-info {
   display: flex;
-  gap: 15px;
+  gap: 18px;
   align-items: center;
   flex: 1;
   min-width: 0;
@@ -1708,7 +1713,7 @@ body {
   margin: 0;
 }
 
-/* Адаптивность для модального окна закладок */
+/* Адаптивність для модального окна закладок */
 @media (max-width: 768px) {
   .bookmarks-modal-content {
     max-height: 95vh;
