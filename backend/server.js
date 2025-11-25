@@ -50,27 +50,33 @@ app.get("/api/menu", async (req, res) => {
 
     // Получаем параметр category из query string
     const category = req.query.category;
-    
+
     // Формируем запрос: если есть category, фильтруем по ней
     const query = category ? { category: category } : {};
-    
-    console.log(`Получаем товары из коллекции Menu${category ? ` (категория: ${category})` : ''}...`);
+
+    console.log(
+      `Получаем товары из коллекции Menu${
+        category ? ` (категория: ${category})` : ""
+      }...`
+    );
     // Получаем товары из коллекции 'Menu'
     const menuItems = await db.collection("Menu").find(query).toArray();
-    
+
     console.log(`Найдено товаров: ${menuItems.length}`);
-    
+
     // Преобразуем _id в строку для корректной сериализации
-    const formattedItems = menuItems.map(item => ({
+    const formattedItems = menuItems.map((item) => ({
       ...item,
-      _id: item._id.toString()
+      _id: item._id.toString(),
     }));
-    
+
     // Возвращаем массив (даже если он пустой)
     res.json(formattedItems);
   } catch (err) {
     console.error("Ошибка при получении меню:", err);
-    res.status(500).json({ error: "Ошибка при получении меню", details: err.message });
+    res
+      .status(500)
+      .json({ error: "Ошибка при получении меню", details: err.message });
   }
 });
 

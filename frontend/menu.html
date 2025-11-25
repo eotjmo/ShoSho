@@ -61,10 +61,8 @@
               <li>Бургери</li>
               <li>Закуски</li>
               <li>Салати</li>
-              <li>Млинці</li>
               <li>Гарніри</li>
               <li>Десерти</li>
-              <li>Десерти без цукру</li>
             </ul>
           </nav>
 
@@ -113,7 +111,11 @@
                 />
               </div>
               <div class="slide">
-                <img id="marketing-comment" alt="Реклама: Ваші коментарі" />
+                <img
+                  class="zoomable-img"
+                  id="marketing-comment"
+                  alt="Реклама: Ваші коментарі"
+                />
               </div>
             </div>
 
@@ -176,6 +178,86 @@
               <i class="fas fa-bookmark"></i>
               <span>Додати в закладки</span>
             </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Модальное окно для закладок -->
+    <div id="bookmarks-modal" class="bookmarks-modal">
+      <div class="modal-overlay"></div>
+      <div class="modal-content-wrapper">
+        <button class="modal-close-btn" aria-label="Закрити">
+          <i class="fas fa-times"></i>
+        </button>
+        <div class="modal-content bookmarks-modal-content">
+          <div class="bookmarks-modal-header">
+            <h2>Мої закладки</h2>
+            <p class="bookmarks-count">0 позицій</p>
+          </div>
+          <div class="bookmarks-list" id="bookmarks-list">
+            <!-- Здесь будет список закладок -->
+          </div>
+          <div class="bookmarks-total">
+            <span class="total-label">Загальна вартість:</span>
+            <span class="total-price" id="bookmarks-total-price">0 ₴</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Модальное окно для просмотра рекламы со слайдером -->
+    <div id="marketing-modal" class="marketing-modal">
+      <div class="modal-overlay"></div>
+      <div class="marketing-modal-wrapper">
+        <button class="modal-close-btn" aria-label="Закрити">
+          <i class="fas fa-times"></i>
+        </button>
+
+        <div class="marketing-modal-content">
+          <div class="marketing-modal-slider">
+            <div class="marketing-slide">
+              <img
+                id="marketing-modal-img-0"
+                src="images/marketing/new-pizza.png"
+                alt="Реклама 1"
+              />
+            </div>
+            <div class="marketing-slide">
+              <img
+                id="marketing-modal-img-1"
+                src="images/marketing/dostavka.png"
+                alt="Реклама 2"
+              />
+            </div>
+            <div class="marketing-slide">
+              <img
+                id="marketing-modal-img-2"
+                src="images/marketing/free-drink.png"
+                alt="Реклама 3"
+              />
+            </div>
+            <div class="marketing-slide">
+              <img
+                id="marketing-modal-img-3"
+                src="images/marketing/comment.png"
+                alt="Реклама 4"
+              />
+            </div>
+          </div>
+
+          <button class="marketing-slider-btn marketing-prev-btn">
+            <i class="fas fa-chevron-left"></i>
+          </button>
+          <button class="marketing-slider-btn marketing-next-btn">
+            <i class="fas fa-chevron-right"></i>
+          </button>
+
+          <div class="marketing-slider-dots">
+            <span class="marketing-dot active" data-slide="0"></span>
+            <span class="marketing-dot" data-slide="1"></span>
+            <span class="marketing-dot" data-slide="2"></span>
+            <span class="marketing-dot" data-slide="3"></span>
           </div>
         </div>
       </div>

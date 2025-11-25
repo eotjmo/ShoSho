@@ -35,7 +35,7 @@ function openProductModal(item) {
   if (item.tags && item.tags.length > 0) {
     item.tags.forEach((tag) => {
       const icon =
-        tag === "New"
+        tag === "Новинка"
           ? "🔥"
           : tag === "Алергени"
           ? "🚨"
@@ -43,6 +43,12 @@ function openProductModal(item) {
           ? "🍽️"
           : tag === "Бестселер"
           ? "👑"
+          : tag === "Дитяче"
+          ? "🐣"
+          : tag === "Ніжне"
+          ? "🥰"
+          : tag === "Гостре"
+          ? "🌶️"
           : "";
       const tagElement = document.createElement("span");
       tagElement.className = "item-tag";
@@ -87,6 +93,140 @@ function updateModalBookmarkButton(itemId) {
   } else {
     modalBookmarkBtn.classList.remove("active");
     modalBookmarkBtn.querySelector("span").textContent = "Додати в закладки";
+  }
+}
+
+// ============================================
+// ФУНКЦИИ ДЛЯ МОДАЛЬНОГО ОКНА ЗАКЛАДОК
+// ============================================
+
+// Открыть модальное окно закладок
+function openBookmarksModal() {
+  const modal = document.getElementById("bookmarks-modal");
+  if (!modal) return;
+
+  // Обновляем содержимое модального окна
+  renderBookmarksList();
+
+  // Открываем модальное окно
+  modal.classList.add("active");
+  document.body.style.overflow = "hidden";
+}
+
+// Закрыть модальное окно закладок
+function closeBookmarksModal() {
+  const modal = document.getElementById("bookmarks-modal");
+  if (modal) {
+    modal.classList.remove("active");
+    document.body.style.overflow = "";
+  }
+}
+
+// Отобразить список закладок
+function renderBookmarksList() {
+  const bookmarks = getBookmarks();
+  const bookmarksList = document.getElementById("bookmarks-list");
+  const totalPriceElement = document.getElementById("bookmarks-total-price");
+  const bookmarksCountElement = document.querySelector(".bookmarks-count");
+
+  if (!bookmarksList) return;
+
+  // Очищаем список
+  bookmarksList.innerHTML = "";
+
+  // Если закладки пустые
+  if (bookmarks.length === 0) {
+    bookmarksList.innerHTML = `
+      <div class="bookmarks-empty">
+        <i class="fas fa-bookmark"></i>
+        <p>Закладки порожні</p>
+      </div>
+    `;
+    if (totalPriceElement) totalPriceElement.textContent = "0 ₴";
+    if (bookmarksCountElement) bookmarksCountElement.textContent = "0 позицій";
+    return;
+  }
+
+  // Обновляем счетчик
+  if (bookmarksCountElement) {
+    if (bookmarks.length === 1) {
+      bookmarksCountElement.textContent = "1 позиція";
+    } else if (bookmarks.length >= 2 && bookmarks.length <= 4) {
+      bookmarksCountElement.textContent = `${bookmarks.length} позиції`;
+    } else {
+      bookmarksCountElement.textContent = `${bookmarks.length} позицій`;
+    }
+  }
+
+  // Считаем общую стоимость
+  let totalPrice = 0;
+
+  // Добавляем каждую закладку
+  bookmarks.forEach((item) => {
+    const bookmarkItem = document.createElement("div");
+    bookmarkItem.className = "bookmark-item";
+    bookmarkItem.setAttribute("data-item-id", item._id);
+
+    const price = parseFloat(item.price) || 0;
+    totalPrice += price;
+
+    bookmarkItem.innerHTML = `
+      <div class="bookmark-item-info">
+        ${
+          item.image_url
+            ? `<img src="${item.image_url}" alt="${item.name}" class="bookmark-item-image">`
+            : '<div class="bookmark-item-image" style="background-color: #4caf50;"></div>'
+        }
+        <div class="bookmark-item-details">
+          <h3 class="bookmark-item-name">${item.name || "Без назви"}</h3>
+          ${
+            item.subtitle
+              ? `<p class="bookmark-item-subtitle">${item.subtitle}</p>`
+              : ""
+          }
+          <p class="bookmark-item-price">${price} ₴</p>
+        </div>
+      </div>
+      <div class="bookmark-item-actions">
+        <button class="bookmark-remove-btn" data-item-id="${item._id}">
+          <i class="fas fa-trash"></i>
+          Видалити
+        </button>
+      </div>
+    `;
+
+    bookmarksList.appendChild(bookmarkItem);
+
+    // Добавляем обработчик для кнопки удаления
+    const removeBtn = bookmarkItem.querySelector(".bookmark-remove-btn");
+    if (removeBtn) {
+      removeBtn.addEventListener("click", () => {
+        removeFromBookmarks(item._id);
+        renderBookmarksList(); // Обновляем список
+        updateBookmarksCounter(); // Обновляем счетчик в header
+
+        // Обновляем кнопки закладок на карточках
+        const cardBookmarkBtn = document.querySelector(
+          `.item-bookmark-btn[data-item-id="${item._id}"]`
+        );
+        if (cardBookmarkBtn) {
+          cardBookmarkBtn.classList.remove("active");
+        }
+
+        // Обновляем кнопку в модальном окне товара, если оно открыто
+        updateModalBookmarkButton(item._id);
+
+        // Если закладок не осталось, закрываем модальное окно
+        if (getBookmarks().length === 0) {
+          closeBookmarksModal();
+        }
+      });
+    }
+  });
+
+  // Обновляем общую стоимость
+  if (totalPriceElement) {
+    totalPriceElement.textContent = `${totalPrice} ₴`;
   }
 }
 
@@ -297,7 +437,7 @@ async function fetchAndRenderMenu(category = null) {
         tagsHTML = '<div class="item-tags">';
         item.tags.forEach((tag) => {
           const icon =
-            tag === "New"
+            tag === "Новинка"
               ? "🔥"
               : tag === "Алергени"
               ? "🚨"
@@ -305,6 +445,12 @@ async function fetchAndRenderMenu(category = null) {
               ? "🍽️"
               : tag === "Бестселер"
               ? "👑"
+              : tag === "Дитяче"
+              ? "🐣"
+              : tag === "Ніжність"
+              ? "🥰"
+              : tag === "Гостре"
+              ? "🌶️"
               : "";
           tagsHTML += `<span class="item-tag">${icon} ${tag}</span>`;
         });
@@ -534,4 +680,194 @@ document.addEventListener("DOMContentLoaded", () => {
     // Запуск
     startSlideShow();
   }
+
+  // ============================================
+  // МОДАЛЬНОЕ ОКНО ЗАКЛАДОК
+  // ============================================
+
+  const bookmarksBtn = document.querySelector(".bookmarks-btn");
+  const bookmarksModal = document.getElementById("bookmarks-modal");
+  const bookmarksModalOverlay = bookmarksModal?.querySelector(".modal-overlay");
+  const bookmarksModalCloseBtn =
+    bookmarksModal?.querySelector(".modal-close-btn");
+
+  // Открытие модального окна закладок при клике на кнопку
+  if (bookmarksBtn) {
+    bookmarksBtn.addEventListener("click", () => {
+      // Открываем только если есть закладки
+      if (bookmarksBtn.classList.contains("has-items")) {
+        openBookmarksModal();
+      }
+    });
+  }
+
+  // Закрытие по клику на крестик
+  if (bookmarksModalCloseBtn) {
+    bookmarksModalCloseBtn.addEventListener("click", closeBookmarksModal);
+  }
+
+  // Закрытие по клику на overlay
+  if (bookmarksModalOverlay) {
+    bookmarksModalOverlay.addEventListener("click", closeBookmarksModal);
+  }
+
+  // Закрытие по Escape
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && bookmarksModal?.classList.contains("active")) {
+      closeBookmarksModal();
+    }
+  });
+
+  // ============================================
+  // МОДАЛЬНОЕ ОКНО ДЛЯ ПРОСМОТРА РЕКЛАМЫ СО СЛАЙДЕРОМ
+  // ============================================
+
+  const marketingModal = document.getElementById("marketing-modal");
+  const marketingModalOverlay = marketingModal?.querySelector(".modal-overlay");
+  const marketingModalCloseBtn =
+    marketingModal?.querySelector(".modal-close-btn");
+  const marketingSlides = document.querySelectorAll(".marketing-slide");
+  const marketingDots = document.querySelectorAll(".marketing-dot");
+  const marketingPrevBtn = document.querySelector(".marketing-prev-btn");
+  const marketingNextBtn = document.querySelector(".marketing-next-btn");
+  const zoomableImages = document.querySelectorAll(".zoomable-img");
+
+  let currentMarketingSlide = 0;
+
+  // Получаем ссылки на изображения из основного слайдера
+  const mainSliderImages = [
+    document.getElementById("marketing-new-pizza"),
+    document.getElementById("marketing-dostavka"),
+    document.getElementById("marketing-free_drink"),
+    document.getElementById("marketing-comment"),
+  ];
+
+  // Копируем src изображений в модальное окно (если они еще не установлены)
+  function initMarketingModalImages() {
+    mainSliderImages.forEach((img, index) => {
+      const modalImg = document.getElementById(`marketing-modal-img-${index}`);
+      // Копируем только если в модальном окне еще нет src или если в основном слайдере есть src
+      if (
+        modalImg &&
+        img?.src &&
+        (!modalImg.src || modalImg.src.includes("images/"))
+      ) {
+        // Обновляем src только если он отличается
+        if (modalImg.src !== img.src) {
+          modalImg.src = img.src;
+          modalImg.alt = img.alt || `Реклама ${index + 1}`;
+        }
+      }
+    });
+  }
+
+  // Инициализируем изображения при загрузке
+  // (Это необходимо, если изображения загружаются динамически из script.js)
+  setTimeout(initMarketingModalImages, 100);
+
+  // Открытие модального окна при клике на рекламное изображение
+  zoomableImages.forEach((img) => {
+    img.addEventListener("click", () => {
+      if (marketingModal) {
+        // Находим активный слайд в основном слайдере
+        const mainSlides = document.querySelectorAll("#marketing-div .slide");
+        let activeSlideIndex = 0;
+
+        mainSlides.forEach((slide, index) => {
+          if (slide.classList.contains("active")) {
+            activeSlideIndex = index;
+          }
+        });
+
+        // Открываем модальное окно с тем же индексом слайда
+        openMarketingModal(activeSlideIndex);
+      }
+    });
+  });
+
+  // Функция открытия модального окна рекламы
+  function openMarketingModal(slideIndex = 0) {
+    if (!marketingModal) return;
+
+    currentMarketingSlide = slideIndex;
+    goToMarketingSlide(currentMarketingSlide);
+    marketingModal.classList.add("active");
+    document.body.style.overflow = "hidden";
+  }
+
+  // Функция закрытия модального окна рекламы
+  function closeMarketingModal() {
+    if (marketingModal) {
+      marketingModal.classList.remove("active");
+      document.body.style.overflow = "";
+    }
+  }
+
+  // Переключение слайдов
+  function goToMarketingSlide(slideIndex) {
+    // Зацикливание
+    if (slideIndex >= marketingSlides.length) slideIndex = 0;
+    if (slideIndex < 0) slideIndex = marketingSlides.length - 1;
+
+    currentMarketingSlide = slideIndex;
+
+    // Убираем active со всех слайдов и точек
+    marketingSlides.forEach((slide) => slide.classList.remove("active"));
+    marketingDots.forEach((dot) => dot.classList.remove("active"));
+
+    // Добавляем active к текущему слайду и точке
+    marketingSlides[currentMarketingSlide]?.classList.add("active");
+    marketingDots[currentMarketingSlide]?.classList.add("active");
+  }
+
+  // Обработчики кнопок навигации
+  if (marketingPrevBtn) {
+    marketingPrevBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      goToMarketingSlide(currentMarketingSlide - 1);
+    });
+  }
+
+  if (marketingNextBtn) {
+    marketingNextBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      goToMarketingSlide(currentMarketingSlide + 1);
+    });
+  }
+
+  // Обработчики точек
+  marketingDots.forEach((dot, index) => {
+    dot.addEventListener("click", (e) => {
+      e.stopPropagation();
+      goToMarketingSlide(index);
+    });
+  });
+
+  // Закрытие по клику на крестик
+  if (marketingModalCloseBtn) {
+    marketingModalCloseBtn.addEventListener("click", closeMarketingModal);
+  }
+
+  // Закрытие по клику на overlay
+  if (marketingModalOverlay) {
+    marketingModalOverlay.addEventListener("click", closeMarketingModal);
+  }
+
+  // Закрытие по Escape
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && marketingModal?.classList.contains("active")) {
+      closeMarketingModal();
+    }
+  });
+
+  // Навигация стрелками клавиатуры
+  document.addEventListener("keydown", (e) => {
+    if (marketingModal?.classList.contains("active")) {
+      if (e.key === "ArrowLeft") {
+        goToMarketingSlide(currentMarketingSlide - 1);
+      } else if (e.key === "ArrowRight") {
+        goToMarketingSlide(currentMarketingSlide + 1);
+      }
+    }
+  });
 });
