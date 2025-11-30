@@ -45,10 +45,14 @@ function openProductModal(item) {
           ? "👑"
           : tag === "Дитяче"
           ? "🐣"
-          : tag === "Ніжне"
+          : tag === "Ніжність"
           ? "🥰"
           : tag === "Гостре"
           ? "🌶️"
+          : tag === "Веган"
+          ? "🥬"
+          : tag === "Класика"
+          ? "🍽️"
           : "";
       const tagElement = document.createElement("span");
       tagElement.className = "item-tag";
@@ -551,6 +555,10 @@ function renderMenuItem(item, container) {
           ? "🥰"
           : tag === "Гостре"
           ? "🌶️"
+          : tag === "Веган"
+          ? "🥬"
+          : tag === "Класика"
+          ? "🍽️"
           : "";
       tagsHTML += `<span class="item-tag">${icon} ${tag}</span>`;
     });
