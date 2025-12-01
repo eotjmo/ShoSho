@@ -53,6 +53,14 @@ function openProductModal(item) {
           ? "🥬"
           : tag === "Класика"
           ? "🍽️"
+          : tag === "Гаряче"
+          ? "🔥"
+          : tag === "Холодне"
+          ? "❄️"
+          : tag === "Сезонне"
+          ? "☃️"
+          : tag === "Вітаміни"
+          ? "🍃"
           : "";
       const tagElement = document.createElement("span");
       tagElement.className = "item-tag";
@@ -559,6 +567,14 @@ function renderMenuItem(item, container) {
           ? "🥬"
           : tag === "Класика"
           ? "🍽️"
+          : tag === "Гаряче"
+          ? "🔥"
+          : tag === "Холодне"
+          ? "❄️"
+          : tag === "Сезонне"
+          ? "☃️"
+          : tag === "Вітаміни"
+          ? "🍃"
           : "";
       tagsHTML += `<span class="item-tag">${icon} ${tag}</span>`;
     });
