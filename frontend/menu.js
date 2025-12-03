@@ -254,6 +254,7 @@ function initScrollSpy() {
   const menuContentWrapper = document.querySelector(".menu-content-wrapper");
   const categorySections = document.querySelectorAll(".menu-category-section");
   const categoryListItems = document.querySelectorAll(".category-list li");
+  let isProgrammaticScroll = false;
 
   if (!menuContentWrapper || categorySections.length === 0) return;
 
@@ -266,33 +267,34 @@ function initScrollSpy() {
 
   // Функція для оновлення активної категорії
   function updateActiveCategory() {
+    // Якщо зараз іде програмний скрол (після кліку по підкатегорії) —
+    // не змінюємо підсвітку, щоб не стрибала назад
+    if (
+      isProgrammaticScroll ||
+      menuContentWrapper.dataset.programmaticScroll === "true"
+    ) {
+      return;
+    }
+
     const scrollTop = menuContentWrapper.scrollTop;
-    const viewportHeight = menuContentWrapper.clientHeight;
-    const triggerPoint = scrollTop + viewportHeight * 0.2; // Точка спрацьовування - 20% від верху видимої області
 
-    let currentCategory = null;
+    // Знаходимо секцію, чия верхня межа найближча до верху контейнера
+    let closestSection = null;
+    let minDiff = Infinity;
 
-    // Проходимо по всім секціям і знаходимо поточну
     categorySections.forEach((section) => {
       const sectionTop = section.offsetTop;
-      const sectionBottom = sectionTop + section.offsetHeight;
+      const diff = Math.abs(sectionTop - scrollTop);
 
-      // Якщо секція перетинає точку спрацьовування
-      if (sectionTop <= triggerPoint && sectionBottom > triggerPoint) {
-        currentCategory = section.getAttribute("data-category");
+      if (diff < minDiff) {
+        minDiff = diff;
+        closestSection = section;
       }
     });
 
-    // Якщо нічого не знайдено, беремо останню видиму секцію
-    if (!currentCategory) {
-      for (let i = categorySections.length - 1; i >= 0; i--) {
-        const section = categorySections[i];
-        if (section.offsetTop <= triggerPoint) {
-          currentCategory = section.getAttribute("data-category");
-          break;
-        }
-      }
-    }
+    const currentCategory = closestSection
+      ? closestSection.getAttribute("data-category")
+      : null;
 
     // Оновлюємо підсвітку в меню
     if (currentCategory) {
@@ -300,6 +302,16 @@ function initScrollSpy() {
       const activeLi = categoryMap.get(currentCategory);
       if (activeLi) {
         activeLi.classList.add("highlight");
+
+        // Активуємо відповідний блок основного меню зліва,
+        // якщо користувач доскролив до категорії з іншого меню
+        const parentNav = activeLi.closest(".category-nav");
+        if (parentNav && !parentNav.classList.contains("active")) {
+          document.querySelectorAll(".category-nav").forEach((nav) => {
+            nav.classList.remove("active");
+          });
+          parentNav.classList.add("active");
+        }
       }
     }
   }
@@ -685,6 +697,12 @@ document.addEventListener("DOMContentLoaded", () => {
       currentNav.classList.add("active");
       highlightFirstItem(currentNav);
 
+      // Плавно переходимо до першої категорії нового меню
+      const firstCategoryItem = currentNav.querySelector(".category-list li");
+      if (firstCategoryItem) {
+        firstCategoryItem.click(); // викликає існуючу логіку скролу з анімацією
+      }
+
       // 🔥 ГЛАВНОЕ ИЗМЕНЕНИЕ ЗДЕСЬ:
       // Если у блока есть ID (например, nav-drinks), мы пишем его в адресную строку
       if (currentNav.id) {
@@ -708,16 +726,31 @@ document.addEventListener("DOMContentLoaded", () => {
       const categorySection = document.getElementById(categoryId);
 
       if (categorySection) {
-        // Скролимо до секції
+        // Программный скрол до секції всередині scroll-контейнера
+        // Тимчасово відключаємо scroll spy, щоб він не повернув підсвітку назад
+        if (typeof initScrollSpy === "function") {
+          // Нічого не робимо, змінна isProgrammaticScroll всередині initScrollSpy
+        }
+
+        // Знаходимо контейнер-скролер
         const menuContentWrapper = document.querySelector(
           ".menu-content-wrapper"
         );
+
         if (menuContentWrapper) {
-          const offsetTop = categorySection.offsetTop - 20; // 20px відступ зверху
-          menuContentWrapper.scrollTo({
-            top: offsetTop,
+          // Доступаємося до змінної через data-атрибут (флаг програмного скролу)
+          menuContentWrapper.dataset.programmaticScroll = "true";
+
+          categorySection.scrollIntoView({
             behavior: "smooth",
+            block: "start",
+            inline: "nearest",
           });
+
+          // Скидаємо флаг після завершення анімації (приблизно 400мс)
+          setTimeout(() => {
+            delete menuContentWrapper.dataset.programmaticScroll;
+          }, 400);
         }
 
         // Підсвічуємо вибраний пункт
@@ -1007,6 +1040,17 @@ document.addEventListener("DOMContentLoaded", () => {
   // Закрытие по клику на overlay
   if (marketingModalOverlay) {
     marketingModalOverlay.addEventListener("click", closeMarketingModal);
+  }
+
+  // Закрытие по клику на задний фон модального окна (backdrop)
+  if (marketingModal) {
+    marketingModal.addEventListener("click", (e) => {
+      // Закрываем только если кликнули именно по фону,
+      // а не по контенту внутри модального окна
+      if (e.target === marketingModal) {
+        closeMarketingModal();
+      }
+    });
   }
 
   // Закрытие по Escape
