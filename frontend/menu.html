@@ -48,7 +48,12 @@
       <aside class="menu-sidebar">
         <div class="search-bar">
           <i class="fas fa-search"></i>
-          <input type="text" placeholder="Назва страви" />
+          <input
+            id="menu-search-input"
+            type="text"
+            placeholder="Назва страви"
+            autocomplete="off"
+          />
         </div>
         <div class="menu-container">
           <nav class="category-nav active" id="nav-food">
@@ -151,7 +156,7 @@
               id="modal-product-image"
               src=""
               alt=""
-              class="modal-product-image"
+              class="modal-product-image modal-product-image--zoomable"
             />
           </div>
           <div class="modal-info-section">
@@ -179,6 +184,17 @@
             </button>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- Модальне вікно для збільшення зображення товару -->
+    <div id="product-image-zoom-modal" class="image-zoom-modal">
+      <div class="modal-overlay"></div>
+      <div class="image-zoom-wrapper">
+        <button class="modal-close-btn" aria-label="Закрити зображення">
+          <i class="fas fa-times"></i>
+        </button>
+        <img id="product-image-zoom-img" src="" alt="" class="image-zoom-img" />
       </div>
     </div>
 

@@ -413,7 +413,7 @@ body {
 
 .search-bar {
   position: relative;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
   cursor: pointer;
   min-width: 100px;
   display: inline-block;
@@ -421,18 +421,19 @@ body {
 }
 .search-bar .fa-search {
   position: absolute;
-  top: 14px;
-  left: 15px;
+  top: 50%;
+  left: 18px;
+  transform: translateY(-50%);
   color: #000000;
   cursor: pointer;
 }
 .search-bar input {
   width: 100%;
-  padding: 12px 12px 12px 40px;
-  border-radius: 16px;
+  padding: 10px 14px 10px 40px; /* трохи компактніше за category-title-main */
+  border-radius: 8px; /* пропорційно менший радіус */
   border: 2px solid #f0f0f0;
   background: #ffffff;
-  font-size: 1em;
+  font-size: 15px; /* трохи менше за category-title-main */
   box-sizing: border-box;
   transition: all 0.3s ease-in-out;
   cursor: pointer;
@@ -652,6 +653,7 @@ body {
 .menu-sidebar .search-bar {
   flex-shrink: 0;
   margin-bottom: 10px;
+  width: 245px; /* компактніший search-bar, коротший за весь блок меню */
 }
 
 /* Контейнер меню - скроллится */
@@ -970,6 +972,109 @@ body {
   object-fit: contain;
   border-radius: 16px;
   box-shadow: 0 10px 60px rgba(255, 215, 0, 0.3);
+}
+
+/* =========================================
+   МОДАЛЬНЕ ВІКНО ЗУМУ ЗОБРАЖЕННЯ ТОВАРУ
+   ========================================= */
+
+.image-zoom-modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1000000;
+}
+
+.image-zoom-modal.active {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  animation: fadeIn 0.25s ease;
+}
+
+.image-zoom-modal .modal-overlay {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(6px);
+}
+
+.image-zoom-wrapper {
+  position: relative;
+  width: min(90vw, 90vh);
+  height: min(90vw, 90vh);
+  z-index: 1000001;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  animation: zoomIn 0.25s ease;
+}
+
+.image-zoom-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 16px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+}
+
+.modal-product-image--zoomable {
+  cursor: zoom-in;
+}
+
+.image-zoom-modal .modal-close-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 1000002;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes zoomIn {
+  from {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes zoomOut {
+  from {
+    transform: scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+}
+
+.image-zoom-modal.closing {
+  animation: fadeOut 0.2s ease forwards;
+}
+
+.image-zoom-modal.closing .image-zoom-wrapper {
+  animation: zoomOut 0.2s ease forwards;
 }
 
 /* Кнопки навігації */
@@ -1341,8 +1446,7 @@ body {
   padding: 20px;
   margin-bottom: 20px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-  transition: box-shadow 0.5s ease;
-  transition: border 0.5s ease;
+  transition: box-shadow 0.5s ease, border 0.5s ease, transform 0.3s ease;
   border: 2px solid #ff880000;
   cursor: pointer; /* Курсор указывает, что можно кликнуть */
 }
@@ -1353,8 +1457,29 @@ body {
   cursor: pointer;
   border-color: #ffd500;
   border: 2px solid #ffd500;
-  /* transition: box-shadow 0.5s ease;
-  transition: border 0.5s ease; */
+}
+
+/* Анімація появи картки при пошуку */
+.menu-item-card.search-appear {
+  animation: menuSearchAppear 0.4s ease forwards;
+  transform-origin: top left;
+  opacity: 0;
+  transform: translateY(10px) scale(0.97);
+}
+
+@keyframes menuSearchAppear {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(0) scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .item-content {

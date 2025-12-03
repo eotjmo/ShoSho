@@ -336,11 +336,45 @@ document.addEventListener("DOMContentLoaded", function () {
   // Загружаем все товары сразу по категориям
   fetchAndRenderAllMenu();
 
+  // Пошук по назві страви
+  const searchInput = document.getElementById("menu-search-input");
+  if (searchInput) {
+    let searchTimeout;
+    searchInput.addEventListener("input", () => {
+      const query = searchInput.value.trim().toLowerCase();
+
+      // Невеликий debounce, щоб не фільтрувати на кожен символ миттєво
+      if (searchTimeout) clearTimeout(searchTimeout);
+      searchTimeout = setTimeout(() => {
+        if (!query) {
+          // Порожній рядок — показуємо все меню
+          renderMenuFromItems(allMenuItemsCache);
+          return;
+        }
+
+        const filtered = allMenuItemsCache.filter((item) => {
+          const name = (item.name || "").toLowerCase();
+          const subtitle = (item.subtitle || "").toLowerCase();
+          return name.includes(query) || subtitle.includes(query);
+        });
+
+        renderMenuFromItems(filtered);
+      }, 150);
+    });
+  }
+
   // Обработчики для модального окна
   const modal = document.getElementById("product-modal");
   const closeBtn = document.querySelector(".modal-close-btn");
   const overlay = document.querySelector(".modal-overlay");
   const modalBookmarkBtn = document.getElementById("modal-bookmark-btn");
+  const modalImage = document.getElementById("modal-product-image");
+
+  // Елементи модалки зуму зображення товару
+  const imageZoomModal = document.getElementById("product-image-zoom-modal");
+  const imageZoomOverlay = imageZoomModal?.querySelector(".modal-overlay");
+  const imageZoomCloseBtn = imageZoomModal?.querySelector(".modal-close-btn");
+  const imageZoomImg = document.getElementById("product-image-zoom-img");
 
   // Закрытие по клику на крестик
   if (closeBtn) {
@@ -356,6 +390,52 @@ document.addEventListener("DOMContentLoaded", function () {
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && modal?.classList.contains("active")) {
       closeProductModal();
+    }
+  });
+
+  // Відкриття модального зуму по кліку на зображення товару
+  if (modalImage && imageZoomModal && imageZoomImg) {
+    modalImage.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!modalImage.src) return;
+
+      imageZoomImg.src = modalImage.src;
+      imageZoomImg.alt = modalImage.alt || "";
+      imageZoomModal.classList.remove("closing");
+      imageZoomModal.classList.add("active");
+    });
+  }
+
+  // Закриття зуму по кліку на overlay
+  if (imageZoomOverlay && imageZoomModal) {
+    imageZoomOverlay.addEventListener("click", () => {
+      imageZoomModal.classList.add("closing");
+      setTimeout(() => {
+        imageZoomModal.classList.remove("active");
+        imageZoomModal.classList.remove("closing");
+      }, 200);
+    });
+  }
+
+  // Закриття зуму по кліку на хрестик
+  if (imageZoomCloseBtn && imageZoomModal) {
+    imageZoomCloseBtn.addEventListener("click", () => {
+      imageZoomModal.classList.add("closing");
+      setTimeout(() => {
+        imageZoomModal.classList.remove("active");
+        imageZoomModal.classList.remove("closing");
+      }, 200);
+    });
+  }
+
+  // Закриття зуму по Escape
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && imageZoomModal?.classList.contains("active")) {
+      imageZoomModal.classList.add("closing");
+      setTimeout(() => {
+        imageZoomModal.classList.remove("active");
+        imageZoomModal.classList.remove("closing");
+      }, 200);
     }
   });
 
@@ -463,6 +543,77 @@ function updateBookmarksCounter() {
   }
 }
 
+// Кеш усіх товарів меню для пошуку
+let allMenuItemsCache = [];
+
+// Функція для відрисовки меню за переданим списком товарів
+function renderMenuFromItems(menuItems) {
+  const menuContainer = document.getElementById("menu-content-list");
+
+  if (!menuContainer) {
+    console.error("Контейнер menu-content-list не найден!");
+    return;
+  }
+
+  // Очищаємо контейнер
+  menuContainer.innerHTML = "";
+
+  // Якщо товарів немає
+  if (!menuItems || menuItems.length === 0) {
+    const emptyMsg = document.createElement("p");
+    emptyMsg.style.cssText = "text-align: center; color: #888; padding: 40px;";
+    emptyMsg.textContent = "Меню поки що порожнє";
+    menuContainer.appendChild(emptyMsg);
+    return;
+  }
+
+  // Групуємо товари по категоріях
+  const categoriesMap = {};
+  menuItems.forEach((item) => {
+    const category = item.category || "Інше";
+    if (!categoriesMap[category]) {
+      categoriesMap[category] = [];
+    }
+    categoriesMap[category].push(item);
+  });
+
+  // Отримуємо порядок категорій з меню (зліва)
+  const categoryOrder = [];
+  document.querySelectorAll(".category-list li").forEach((li) => {
+    categoryOrder.push(li.textContent.trim());
+  });
+
+  // Створюємо секції для кожної категорії
+  categoryOrder.forEach((categoryName) => {
+    const items = categoriesMap[categoryName];
+    if (!items || items.length === 0) return;
+
+    // Створюємо секцію категорії
+    const categorySection = document.createElement("div");
+    categorySection.className = "menu-category-section";
+    categorySection.setAttribute("data-category", categoryName);
+    categorySection.id = `category-${categoryName
+      .toLowerCase()
+      .replace(/\s+/g, "-")}`;
+
+    // Заголовок категорії
+    const categoryTitle = document.createElement("h2");
+    categoryTitle.className = "menu-category-title";
+    categoryTitle.textContent = categoryName;
+    categorySection.appendChild(categoryTitle);
+
+    // Додаємо товари цієї категорії
+    items.forEach((item) => {
+      renderMenuItem(item, categorySection);
+    });
+
+    menuContainer.appendChild(categorySection);
+  });
+
+  // Після ререндеру меню — оновлюємо scroll spy
+  initScrollSpy();
+}
+
 // Функция для загрузки и отображения всех категорий меню
 async function fetchAndRenderAllMenu() {
   const menuContainer = document.getElementById("menu-content-list");
@@ -488,64 +639,11 @@ async function fetchAndRenderAllMenu() {
     const menuItems = await response.json();
     console.log("Завантажено товарів:", menuItems.length);
 
-    // Очищаємо контейнер
-    menuContainer.innerHTML = "";
+    // Зберігаємо в кеш для пошуку
+    allMenuItemsCache = Array.isArray(menuItems) ? menuItems : [];
 
-    // Если товаров нет
-    if (!menuItems || menuItems.length === 0) {
-      const emptyMsg = document.createElement("p");
-      emptyMsg.style.cssText =
-        "text-align: center; color: #888; padding: 40px;";
-      emptyMsg.textContent = "Меню поки що порожнє";
-      menuContainer.appendChild(emptyMsg);
-      return;
-    }
-
-    // Группируем товары по категориям
-    const categoriesMap = {};
-    menuItems.forEach((item) => {
-      const category = item.category || "Інше";
-      if (!categoriesMap[category]) {
-        categoriesMap[category] = [];
-      }
-      categoriesMap[category].push(item);
-    });
-
-    // Отримуємо порядок категорій з меню
-    const categoryOrder = [];
-    document.querySelectorAll(".category-list li").forEach((li) => {
-      categoryOrder.push(li.textContent.trim());
-    });
-
-    // Створюємо секції для кожної категорії
-    categoryOrder.forEach((categoryName) => {
-      const items = categoriesMap[categoryName];
-      if (!items || items.length === 0) return;
-
-      // Створюємо секцію категорії
-      const categorySection = document.createElement("div");
-      categorySection.className = "menu-category-section";
-      categorySection.setAttribute("data-category", categoryName);
-      categorySection.id = `category-${categoryName
-        .toLowerCase()
-        .replace(/\s+/g, "-")}`;
-
-      // Заголовок категорії
-      const categoryTitle = document.createElement("h2");
-      categoryTitle.className = "menu-category-title";
-      categoryTitle.textContent = categoryName;
-      categorySection.appendChild(categoryTitle);
-
-      // Додаємо товари цієї категорії
-      items.forEach((item) => {
-        renderMenuItem(item, categorySection);
-      });
-
-      menuContainer.appendChild(categorySection);
-    });
-
-    // Ініціалізуємо scroll spy після завантаження всіх товарів
-    initScrollSpy();
+    // Відрисовуємо все меню
+    renderMenuFromItems(allMenuItemsCache);
   } catch (err) {
     console.error("Не вдалося завантажити меню:", err);
     menuContainer.innerHTML = "<h2>Не вдалося завантажити меню...</h2>";
@@ -640,6 +738,12 @@ function renderMenuItem(item, container) {
   // Додаємо картку в контейнер
   container.appendChild(itemCard);
 
+  // Додаємо анімацію появи з невеликим “stagger” ефектом
+  const cardsInContainer = container.querySelectorAll(".menu-item-card");
+  const index = cardsInContainer.length - 1;
+  itemCard.classList.add("search-appear");
+  itemCard.style.animationDelay = `${index * 30}ms`;
+
   // Добавляем обработчик клика на карточку товара
   itemCard.addEventListener("click", (e) => {
     if (!e.target.closest(".item-bookmark-btn")) {
@@ -670,6 +774,7 @@ function renderMenuItem(item, container) {
 document.addEventListener("DOMContentLoaded", () => {
   const headers = document.querySelectorAll(".category-title-main");
   const allListItems = document.querySelectorAll(".category-list li");
+  const searchInput = document.querySelector(".search-bar input");
 
   // 1. Функция подсветки
   function highlightFirstItem(navBlock) {
@@ -711,6 +816,50 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   });
+
+  // 2.5. Пошук страв по назві / опису
+  if (searchInput) {
+    searchInput.addEventListener("input", () => {
+      const query = searchInput.value.trim().toLowerCase();
+
+      const categorySections = document.querySelectorAll(
+        ".menu-category-section"
+      );
+
+      categorySections.forEach((section) => {
+        const itemCards = section.querySelectorAll(".menu-item-card");
+        let hasVisibleItems = false;
+
+        itemCards.forEach((card) => {
+          const name =
+            card.querySelector(".item-name")?.textContent.toLowerCase() || "";
+          const subtitle =
+            card.querySelector(".item-subtitle")?.textContent.toLowerCase() ||
+            "";
+          const description =
+            card
+              .querySelector(".item-description")
+              ?.textContent.toLowerCase() || "";
+
+          const matches =
+            !query ||
+            name.includes(query) ||
+            subtitle.includes(query) ||
+            description.includes(query);
+
+          if (matches) {
+            card.style.display = "";
+            hasVisibleItems = true;
+          } else {
+            card.style.display = "none";
+          }
+        });
+
+        // Показуємо / ховаємо всю категорію, якщо в ній немає видимих страв
+        section.style.display = hasVisibleItems || !query ? "" : "none";
+      });
+    });
+  }
 
   // 3. Клик по пунктам категорий - скролим до відповідної секції
   allListItems.forEach((item) => {
