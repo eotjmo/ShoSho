@@ -586,4 +586,50 @@
   ],
   "image_url": "images/drinks/lemonade-mojito.png",
   "category": "Лимонади"
+},
+{
+  "_id": {
+    "$oid": "693012a80ab6cf18f85bb9ce"
+  },
+  "name": "Носки",
+  "subtitle": "З фірмовим логотипом",
+  "description": "Стильні бавовняні носки в кольорах бренду. Ідеальний аксесуар для тих, хто 'на одній хвилі'.",
+  "price": 190,
+  "weight": "Пара",
+  "tags": [
+    "Шо Шо?"
+  ],
+  "image_url": "images/merch/socks-shosho.png",
+  "category": "Одяг для Вас!"
+},
+{
+  "_id": {
+    "$oid": "693012a80ab6cf18f85bb9cf"
+  },
+  "name": "Футболка",
+  "subtitle": "Чорна, класичний логотип",
+  "description": "Базова футболка прямого крою. Виготовлена з якісної бавовни, фірмовий мінімалістичний логотип на грудях.",
+  "price": 699,
+  "weight": "1 шт.",
+  "tags": [
+    "Шо Шо?"
+  ],
+  "image_url": "images/merch/t-shirt-shosho.png",
+  "category": "Одяг для Вас!"
+},
+{
+  "_id": {
+    "$oid": "693012a80ab6cf18f85bb9d0"
+  },
+  "name": "Футболка 'Крим'",
+  "subtitle": "Лімітована серія",
+  "description": "Спеціальна лімітована серія у сіро-коричневому кольорі. Унікальний принт, присвячений українському Криму.",
+  "price": 799,
+  "weight": "1 шт.",
+  "tags": [
+    "Лімітована Серія",
+    "Шо Шо?"
+  ],
+  "image_url": "images/merch/t-shirt-shosho-crimea.png",
+  "category": "Одяг для Вас!"
 }]
