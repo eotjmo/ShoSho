@@ -254,7 +254,6 @@ function initScrollSpy() {
   const menuContentWrapper = document.querySelector(".menu-content-wrapper");
   const categorySections = document.querySelectorAll(".menu-category-section");
   const categoryListItems = document.querySelectorAll(".category-list li");
-  let isProgrammaticScroll = false;
 
   if (!menuContentWrapper || categorySections.length === 0) return;
 
@@ -267,34 +266,33 @@ function initScrollSpy() {
 
   // Функція для оновлення активної категорії
   function updateActiveCategory() {
-    // Якщо зараз іде програмний скрол (після кліку по підкатегорії) —
-    // не змінюємо підсвітку, щоб не стрибала назад
-    if (
-      isProgrammaticScroll ||
-      menuContentWrapper.dataset.programmaticScroll === "true"
-    ) {
-      return;
-    }
-
     const scrollTop = menuContentWrapper.scrollTop;
+    const viewportHeight = menuContentWrapper.clientHeight;
+    const triggerPoint = scrollTop + viewportHeight * 0.2; // Точка спрацьовування - 20% від верху видимої області
 
-    // Знаходимо секцію, чия верхня межа найближча до верху контейнера
-    let closestSection = null;
-    let minDiff = Infinity;
+    let currentCategory = null;
 
+    // Проходимо по всім секціям і знаходимо поточну
     categorySections.forEach((section) => {
       const sectionTop = section.offsetTop;
-      const diff = Math.abs(sectionTop - scrollTop);
+      const sectionBottom = sectionTop + section.offsetHeight;
 
-      if (diff < minDiff) {
-        minDiff = diff;
-        closestSection = section;
+      // Якщо секція перетинає точку спрацьовування
+      if (sectionTop <= triggerPoint && sectionBottom > triggerPoint) {
+        currentCategory = section.getAttribute("data-category");
       }
     });
 
-    const currentCategory = closestSection
-      ? closestSection.getAttribute("data-category")
-      : null;
+    // Якщо нічого не знайдено, беремо останню видиму секцію
+    if (!currentCategory) {
+      for (let i = categorySections.length - 1; i >= 0; i--) {
+        const section = categorySections[i];
+        if (section.offsetTop <= triggerPoint) {
+          currentCategory = section.getAttribute("data-category");
+          break;
+        }
+      }
+    }
 
     // Оновлюємо підсвітку в меню
     if (currentCategory) {
@@ -302,16 +300,6 @@ function initScrollSpy() {
       const activeLi = categoryMap.get(currentCategory);
       if (activeLi) {
         activeLi.classList.add("highlight");
-
-        // Активуємо відповідний блок основного меню зліва,
-        // якщо користувач доскролив до категорії з іншого меню
-        const parentNav = activeLi.closest(".category-nav");
-        if (parentNav && !parentNav.classList.contains("active")) {
-          document.querySelectorAll(".category-nav").forEach((nav) => {
-            nav.classList.remove("active");
-          });
-          parentNav.classList.add("active");
-        }
       }
     }
   }
@@ -336,45 +324,11 @@ document.addEventListener("DOMContentLoaded", function () {
   // Загружаем все товары сразу по категориям
   fetchAndRenderAllMenu();
 
-  // Пошук по назві страви
-  const searchInput = document.getElementById("menu-search-input");
-  if (searchInput) {
-    let searchTimeout;
-    searchInput.addEventListener("input", () => {
-      const query = searchInput.value.trim().toLowerCase();
-
-      // Невеликий debounce, щоб не фільтрувати на кожен символ миттєво
-      if (searchTimeout) clearTimeout(searchTimeout);
-      searchTimeout = setTimeout(() => {
-        if (!query) {
-          // Порожній рядок — показуємо все меню
-          renderMenuFromItems(allMenuItemsCache);
-          return;
-        }
-
-        const filtered = allMenuItemsCache.filter((item) => {
-          const name = (item.name || "").toLowerCase();
-          const subtitle = (item.subtitle || "").toLowerCase();
-          return name.includes(query) || subtitle.includes(query);
-        });
-
-        renderMenuFromItems(filtered);
-      }, 150);
-    });
-  }
-
   // Обработчики для модального окна
   const modal = document.getElementById("product-modal");
   const closeBtn = document.querySelector(".modal-close-btn");
   const overlay = document.querySelector(".modal-overlay");
   const modalBookmarkBtn = document.getElementById("modal-bookmark-btn");
-  const modalImage = document.getElementById("modal-product-image");
-
-  // Елементи модалки зуму зображення товару
-  const imageZoomModal = document.getElementById("product-image-zoom-modal");
-  const imageZoomOverlay = imageZoomModal?.querySelector(".modal-overlay");
-  const imageZoomCloseBtn = imageZoomModal?.querySelector(".modal-close-btn");
-  const imageZoomImg = document.getElementById("product-image-zoom-img");
 
   // Закрытие по клику на крестик
   if (closeBtn) {
@@ -390,52 +344,6 @@ document.addEventListener("DOMContentLoaded", function () {
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && modal?.classList.contains("active")) {
       closeProductModal();
-    }
-  });
-
-  // Відкриття модального зуму по кліку на зображення товару
-  if (modalImage && imageZoomModal && imageZoomImg) {
-    modalImage.addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (!modalImage.src) return;
-
-      imageZoomImg.src = modalImage.src;
-      imageZoomImg.alt = modalImage.alt || "";
-      imageZoomModal.classList.remove("closing");
-      imageZoomModal.classList.add("active");
-    });
-  }
-
-  // Закриття зуму по кліку на overlay
-  if (imageZoomOverlay && imageZoomModal) {
-    imageZoomOverlay.addEventListener("click", () => {
-      imageZoomModal.classList.add("closing");
-      setTimeout(() => {
-        imageZoomModal.classList.remove("active");
-        imageZoomModal.classList.remove("closing");
-      }, 200);
-    });
-  }
-
-  // Закриття зуму по кліку на хрестик
-  if (imageZoomCloseBtn && imageZoomModal) {
-    imageZoomCloseBtn.addEventListener("click", () => {
-      imageZoomModal.classList.add("closing");
-      setTimeout(() => {
-        imageZoomModal.classList.remove("active");
-        imageZoomModal.classList.remove("closing");
-      }, 200);
-    });
-  }
-
-  // Закриття зуму по Escape
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && imageZoomModal?.classList.contains("active")) {
-      imageZoomModal.classList.add("closing");
-      setTimeout(() => {
-        imageZoomModal.classList.remove("active");
-        imageZoomModal.classList.remove("closing");
-      }, 200);
     }
   });
 
@@ -543,77 +451,6 @@ function updateBookmarksCounter() {
   }
 }
 
-// Кеш усіх товарів меню для пошуку
-let allMenuItemsCache = [];
-
-// Функція для відрисовки меню за переданим списком товарів
-function renderMenuFromItems(menuItems) {
-  const menuContainer = document.getElementById("menu-content-list");
-
-  if (!menuContainer) {
-    console.error("Контейнер menu-content-list не найден!");
-    return;
-  }
-
-  // Очищаємо контейнер
-  menuContainer.innerHTML = "";
-
-  // Якщо товарів немає
-  if (!menuItems || menuItems.length === 0) {
-    const emptyMsg = document.createElement("p");
-    emptyMsg.style.cssText = "text-align: center; color: #888; padding: 40px;";
-    emptyMsg.textContent = "Меню поки що порожнє";
-    menuContainer.appendChild(emptyMsg);
-    return;
-  }
-
-  // Групуємо товари по категоріях
-  const categoriesMap = {};
-  menuItems.forEach((item) => {
-    const category = item.category || "Інше";
-    if (!categoriesMap[category]) {
-      categoriesMap[category] = [];
-    }
-    categoriesMap[category].push(item);
-  });
-
-  // Отримуємо порядок категорій з меню (зліва)
-  const categoryOrder = [];
-  document.querySelectorAll(".category-list li").forEach((li) => {
-    categoryOrder.push(li.textContent.trim());
-  });
-
-  // Створюємо секції для кожної категорії
-  categoryOrder.forEach((categoryName) => {
-    const items = categoriesMap[categoryName];
-    if (!items || items.length === 0) return;
-
-    // Створюємо секцію категорії
-    const categorySection = document.createElement("div");
-    categorySection.className = "menu-category-section";
-    categorySection.setAttribute("data-category", categoryName);
-    categorySection.id = `category-${categoryName
-      .toLowerCase()
-      .replace(/\s+/g, "-")}`;
-
-    // Заголовок категорії
-    const categoryTitle = document.createElement("h2");
-    categoryTitle.className = "menu-category-title";
-    categoryTitle.textContent = categoryName;
-    categorySection.appendChild(categoryTitle);
-
-    // Додаємо товари цієї категорії
-    items.forEach((item) => {
-      renderMenuItem(item, categorySection);
-    });
-
-    menuContainer.appendChild(categorySection);
-  });
-
-  // Після ререндеру меню — оновлюємо scroll spy
-  initScrollSpy();
-}
-
 // Функция для загрузки и отображения всех категорий меню
 async function fetchAndRenderAllMenu() {
   const menuContainer = document.getElementById("menu-content-list");
@@ -639,11 +476,64 @@ async function fetchAndRenderAllMenu() {
     const menuItems = await response.json();
     console.log("Завантажено товарів:", menuItems.length);
 
-    // Зберігаємо в кеш для пошуку
-    allMenuItemsCache = Array.isArray(menuItems) ? menuItems : [];
+    // Очищаємо контейнер
+    menuContainer.innerHTML = "";
 
-    // Відрисовуємо все меню
-    renderMenuFromItems(allMenuItemsCache);
+    // Если товаров нет
+    if (!menuItems || menuItems.length === 0) {
+      const emptyMsg = document.createElement("p");
+      emptyMsg.style.cssText =
+        "text-align: center; color: #888; padding: 40px;";
+      emptyMsg.textContent = "Меню поки що порожнє";
+      menuContainer.appendChild(emptyMsg);
+      return;
+    }
+
+    // Группируем товары по категориям
+    const categoriesMap = {};
+    menuItems.forEach((item) => {
+      const category = item.category || "Інше";
+      if (!categoriesMap[category]) {
+        categoriesMap[category] = [];
+      }
+      categoriesMap[category].push(item);
+    });
+
+    // Отримуємо порядок категорій з меню
+    const categoryOrder = [];
+    document.querySelectorAll(".category-list li").forEach((li) => {
+      categoryOrder.push(li.textContent.trim());
+    });
+
+    // Створюємо секції для кожної категорії
+    categoryOrder.forEach((categoryName) => {
+      const items = categoriesMap[categoryName];
+      if (!items || items.length === 0) return;
+
+      // Створюємо секцію категорії
+      const categorySection = document.createElement("div");
+      categorySection.className = "menu-category-section";
+      categorySection.setAttribute("data-category", categoryName);
+      categorySection.id = `category-${categoryName
+        .toLowerCase()
+        .replace(/\s+/g, "-")}`;
+
+      // Заголовок категорії
+      const categoryTitle = document.createElement("h2");
+      categoryTitle.className = "menu-category-title";
+      categoryTitle.textContent = categoryName;
+      categorySection.appendChild(categoryTitle);
+
+      // Додаємо товари цієї категорії
+      items.forEach((item) => {
+        renderMenuItem(item, categorySection);
+      });
+
+      menuContainer.appendChild(categorySection);
+    });
+
+    // Ініціалізуємо scroll spy після завантаження всіх товарів
+    initScrollSpy();
   } catch (err) {
     console.error("Не вдалося завантажити меню:", err);
     menuContainer.innerHTML = "<h2>Не вдалося завантажити меню...</h2>";
@@ -738,12 +628,6 @@ function renderMenuItem(item, container) {
   // Додаємо картку в контейнер
   container.appendChild(itemCard);
 
-  // Додаємо анімацію появи з невеликим “stagger” ефектом
-  const cardsInContainer = container.querySelectorAll(".menu-item-card");
-  const index = cardsInContainer.length - 1;
-  itemCard.classList.add("search-appear");
-  itemCard.style.animationDelay = `${index * 30}ms`;
-
   // Добавляем обработчик клика на карточку товара
   itemCard.addEventListener("click", (e) => {
     if (!e.target.closest(".item-bookmark-btn")) {
@@ -774,7 +658,8 @@ function renderMenuItem(item, container) {
 document.addEventListener("DOMContentLoaded", () => {
   const headers = document.querySelectorAll(".category-title-main");
   const allListItems = document.querySelectorAll(".category-list li");
-  const searchInput = document.querySelector(".search-bar input");
+  const mobileMainSelect = document.getElementById("mobile-main-select");
+  const mobileSubTabs = document.querySelector(".mobile-subcategory-tabs");
 
   // 1. Функция подсветки
   function highlightFirstItem(navBlock) {
@@ -802,62 +687,85 @@ document.addEventListener("DOMContentLoaded", () => {
       currentNav.classList.add("active");
       highlightFirstItem(currentNav);
 
-      // Плавно переходимо до першої категорії нового меню
-      const firstCategoryItem = currentNav.querySelector(".category-list li");
-      if (firstCategoryItem) {
-        firstCategoryItem.click(); // викликає існуючу логіку скролу з анімацією
-      }
-
       // 🔥 ГЛАВНОЕ ИЗМЕНЕНИЕ ЗДЕСЬ:
       // Если у блока есть ID (например, nav-drinks), мы пишем его в адресную строку
       if (currentNav.id) {
         // history.pushState меняет URL тихо (без прыжка страницы)
         history.pushState(null, null, "#" + currentNav.id);
       }
+
+      // Якщо є мобільний селектор і ми на мобільному — синхронізуємо його
+      if (mobileMainSelect && window.innerWidth <= 768) {
+        mobileMainSelect.value = currentNav.id;
+        buildMobileSubTabsForNav(currentNav.id);
+      }
     });
   });
 
-  // 2.5. Пошук страв по назві / опису
-  if (searchInput) {
-    searchInput.addEventListener("input", () => {
-      const query = searchInput.value.trim().toLowerCase();
+  // 2.1. Мобільний селектор основної категорії + "чіпси" підкатегорій
+  function buildMobileSubTabsForNav(navId) {
+    if (!mobileSubTabs) return;
+    const nav = document.getElementById(navId);
+    if (!nav) return;
 
-      const categorySections = document.querySelectorAll(
-        ".menu-category-section"
-      );
+    // Активуємо відповідний блок меню (щоб працювала існуюча логіка)
+    const headerBtn = nav.querySelector(".category-title-main");
+    if (headerBtn) {
+      headerBtn.click();
+    }
 
-      categorySections.forEach((section) => {
-        const itemCards = section.querySelectorAll(".menu-item-card");
-        let hasVisibleItems = false;
+    // Очищаємо підкатегорії
+    mobileSubTabs.innerHTML = "";
 
-        itemCards.forEach((card) => {
-          const name =
-            card.querySelector(".item-name")?.textContent.toLowerCase() || "";
-          const subtitle =
-            card.querySelector(".item-subtitle")?.textContent.toLowerCase() ||
-            "";
-          const description =
-            card
-              .querySelector(".item-description")
-              ?.textContent.toLowerCase() || "";
+    const subItems = nav.querySelectorAll(".category-list li");
+    subItems.forEach((li, index) => {
+      const pill = document.createElement("button");
+      pill.className = "mobile-subcategory-pill";
+      if (index === 0) pill.classList.add("active");
+      pill.textContent = li.textContent.trim();
 
-          const matches =
-            !query ||
-            name.includes(query) ||
-            subtitle.includes(query) ||
-            description.includes(query);
+      pill.addEventListener("click", () => {
+        const categoryName = li.textContent.trim();
+        const categoryId = `category-${categoryName
+          .toLowerCase()
+          .replace(/\s+/g, "-")}`;
+        const categorySection = document.getElementById(categoryId);
 
-          if (matches) {
-            card.style.display = "";
-            hasVisibleItems = true;
-          } else {
-            card.style.display = "none";
+        if (categorySection) {
+          const menuContentWrapper = document.querySelector(
+            ".menu-content-wrapper"
+          );
+          if (menuContentWrapper) {
+            menuContentWrapper.scrollTo({
+              top: categorySection.offsetTop - 20,
+              behavior: "smooth",
+            });
           }
-        });
+        }
 
-        // Показуємо / ховаємо всю категорію, якщо в ній немає видимих страв
-        section.style.display = hasVisibleItems || !query ? "" : "none";
+        // Підсвічування активного "чіпса"
+        mobileSubTabs
+          .querySelectorAll(".mobile-subcategory-pill")
+          .forEach((p) => p.classList.remove("active"));
+        pill.classList.add("active");
       });
+
+      mobileSubTabs.appendChild(pill);
+    });
+
+    // Після побудови автоматично переходимо до першої підкатегорії
+    const firstPill = mobileSubTabs.querySelector(".mobile-subcategory-pill");
+    if (firstPill) {
+      firstPill.click();
+    }
+  }
+
+  // Ініціалізація мобільного селектора при завантаженні
+  if (mobileMainSelect) {
+    buildMobileSubTabsForNav(mobileMainSelect.value);
+
+    mobileMainSelect.addEventListener("change", () => {
+      buildMobileSubTabsForNav(mobileMainSelect.value);
     });
   }
 
@@ -875,31 +783,16 @@ document.addEventListener("DOMContentLoaded", () => {
       const categorySection = document.getElementById(categoryId);
 
       if (categorySection) {
-        // Программный скрол до секції всередині scroll-контейнера
-        // Тимчасово відключаємо scroll spy, щоб він не повернув підсвітку назад
-        if (typeof initScrollSpy === "function") {
-          // Нічого не робимо, змінна isProgrammaticScroll всередині initScrollSpy
-        }
-
-        // Знаходимо контейнер-скролер
+        // Скролимо до секції
         const menuContentWrapper = document.querySelector(
           ".menu-content-wrapper"
         );
-
         if (menuContentWrapper) {
-          // Доступаємося до змінної через data-атрибут (флаг програмного скролу)
-          menuContentWrapper.dataset.programmaticScroll = "true";
-
-          categorySection.scrollIntoView({
+          const offsetTop = categorySection.offsetTop - 20; // 20px відступ зверху
+          menuContentWrapper.scrollTo({
+            top: offsetTop,
             behavior: "smooth",
-            block: "start",
-            inline: "nearest",
           });
-
-          // Скидаємо флаг після завершення анімації (приблизно 400мс)
-          setTimeout(() => {
-            delete menuContentWrapper.dataset.programmaticScroll;
-          }, 400);
         }
 
         // Підсвічуємо вибраний пункт
@@ -1189,17 +1082,6 @@ document.addEventListener("DOMContentLoaded", () => {
   // Закрытие по клику на overlay
   if (marketingModalOverlay) {
     marketingModalOverlay.addEventListener("click", closeMarketingModal);
-  }
-
-  // Закрытие по клику на задний фон модального окна (backdrop)
-  if (marketingModal) {
-    marketingModal.addEventListener("click", (e) => {
-      // Закрываем только если кликнули именно по фону,
-      // а не по контенту внутри модального окна
-      if (e.target === marketingModal) {
-        closeMarketingModal();
-      }
-    });
   }
 
   // Закрытие по Escape

@@ -274,10 +274,15 @@ body {
   height: 100px;
   margin-top: 20px; /* Відступ від карток зверху */
 }
-/* 8. Адаптивність (для мобільних) */
+/* 8. Адаптивність (для мобільних, index.html) */
 @media (max-width: 768px) {
+  .container {
+    padding: 0 18px 24px;
+  }
+
   .content-columns {
     flex-direction: column; /* Ставимо колонки одна під одною */
+    gap: 20px;
   }
 
   .restaurant-info {
@@ -286,7 +291,35 @@ body {
   }
 
   .banner {
-    height: 200px;
+    height: 240px; /* більший банер на мобільних */
+    background-position: center;
+    background-size: cover;
+  }
+
+  .menu-sections,
+  .about-section {
+    width: 100%;
+  }
+
+  .menu-link {
+    font-size: 1em;
+    padding: 16px 18px; /* трохи вищі та ширші кнопки */
+    margin-bottom: 14px; /* більший відступ між кнопками */
+  }
+
+  .about-section .info-block {
+    align-items: flex-start;
+  }
+}
+
+/* Дуже вузькі екрани */
+@media (max-width: 480px) {
+  .restaurant-info h1 {
+    font-size: 1.45em;
+  }
+
+  .menu-link {
+    padding: 14px 16px;
   }
 }
 
@@ -318,7 +351,7 @@ body {
 .menu-header {
   background: #fff;
   border-bottom: 1px solid #f0f0f0;
-  padding: 15px 0;
+  padding: 16px 0;
   position: relative;
   z-index: 100;
   flex-shrink: 0;
@@ -331,9 +364,8 @@ body {
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 0 32px; /* невеликий відступ: зліва для logo-link, справа для bookmarks-btn */
   box-sizing: border-box;
-  margin-left: 11%;
 }
 
 /* Правая часть header */
@@ -719,6 +751,181 @@ body {
   /* Стилизация скроллбара */
   -ms-overflow-style: none; /* IE и Edge */
   scrollbar-width: thin; /* Firefox */
+}
+
+/* =========================================
+   МОБІЛЬНЕ МЕНЮ (ТОПОВІ ВКЛАДКИ)
+   ========================================= */
+
+.mobile-menu-bar {
+  display: none; /* показуємо тільки на мобільних через @media */
+  margin-top: 8px;
+  margin-bottom: 8px;
+}
+
+.mobile-menu-select {
+  width: 260px; /* фіксований розмір кнопки для Меню / Напої / Шо Шо? Мерч */
+  max-width: 260px;
+  margin: 0; /* притискаємо до лівого краю */
+  background: #f7f7f7;
+  border-radius: 24px;
+  padding: 4px 8px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.mobile-menu-select select {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  padding: 8px 12px;
+  border-radius: 20px;
+  font-size: 15px;
+  font-weight: 500;
+  appearance: none;
+  text-align: left;
+  text-align-last: left; /* як на скріншоті — текст зліва, стрілка справа */
+}
+
+.mobile-menu-tabs {
+  margin-top: 10px;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 4px;
+  flex-wrap: nowrap; /* усе в один ряд */
+  -webkit-overflow-scrolling: touch; /* плавний скрол на iOS/Android */
+}
+
+.mobile-subcategory-pill {
+  border: none;
+  border-radius: 999px;
+  padding: 8px 18px;
+  background: #f3f3f3;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.mobile-subcategory-pill.active {
+  background: #ffd500;
+}
+
+/* =========================================
+   АДАПТИВНІСТЬ
+   ========================================= */
+
+/* Планшети і вузькі ноутбуки */
+@media (max-width: 1024px) {
+  .menu-page-layout {
+    grid-template-columns: 260px 1fr;
+    max-height: none;
+    height: auto;
+  }
+
+  .menu-sidebar {
+    height: auto;
+  }
+
+  .menu-content-wrapper {
+    max-height: none;
+    height: auto;
+  }
+}
+
+/* Мобільні пристрої */
+@media (max-width: 768px) {
+  .menu-page-layout {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    max-height: none;
+    margin-top: 20px;
+    gap: 16px;
+  }
+
+  .mobile-menu-bar {
+    display: block;
+    padding: 0 16px;
+  }
+
+  .menu-sidebar {
+    display: none; /* на мобільних використовуємо тільки верхнє мобільне меню */
+  }
+
+  .menu-sidebar .search-bar {
+    width: 100%;
+    max-width: none;
+    margin-top: 8px;
+  }
+
+  .category-title-main {
+    width: auto;
+    min-width: unset;
+    text-align: left;
+    white-space: nowrap;
+    font-size: 15px;
+    padding: 10px 14px;
+  }
+
+  .menu-sidebar .menu-container {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    overflow-y: visible;
+    padding-bottom: 8px;
+  }
+
+  .category-nav {
+    flex: 0 0 auto;
+    background: transparent;
+  }
+
+  /* У мобільній версії не показуємо підменю в сайдбарі, тільки верхні вкладки */
+  .menu-sidebar .category-list {
+    display: none;
+  }
+
+  .menu-content-wrapper {
+    grid-column: auto;
+    grid-row: auto;
+    height: auto;
+    max-height: none;
+  }
+
+  #marketing-div {
+    margin-bottom: 16px;
+  }
+
+  .menu-item-card {
+    padding: 16px;
+  }
+
+  .item-content {
+    flex-direction: column;
+  }
+
+  .item-image-wrapper {
+    width: 100%;
+    height: 200px;
+  }
+
+  .product-modal .modal-content {
+    flex-direction: column;
+  }
+
+  .modal-image-section,
+  .modal-info-section {
+    max-width: 100%;
+  }
+
+  .image-zoom-wrapper {
+    width: 95vw;
+    height: 95vh;
+  }
 }
 
 .menu-content-wrapper::-webkit-scrollbar {

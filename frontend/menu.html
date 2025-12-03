@@ -45,6 +45,19 @@
     </header>
 
     <main class="container menu-page-layout">
+      <!-- Мобільний сайдбар: вибір категорії + підкатегорій -->
+      <section class="mobile-menu-bar">
+        <div class="mobile-menu-select">
+          <select id="mobile-main-select">
+            <option value="nav-food">Меню</option>
+            <option value="nav-drinks">Напої</option>
+            <option value="nav-merch">Шо Шо? Мерч</option>
+          </select>
+        </div>
+        <!-- Чіпси підкатегорій вибраного меню -->
+        <div class="mobile-menu-tabs mobile-subcategory-tabs"></div>
+      </section>
+
       <aside class="menu-sidebar">
         <div class="search-bar">
           <i class="fas fa-search"></i>
@@ -156,7 +169,7 @@
               id="modal-product-image"
               src=""
               alt=""
-              class="modal-product-image modal-product-image--zoomable"
+              class="modal-product-image"
             />
           </div>
           <div class="modal-info-section">
@@ -184,17 +197,6 @@
             </button>
           </div>
         </div>
-      </div>
-    </div>
-
-    <!-- Модальне вікно для збільшення зображення товару -->
-    <div id="product-image-zoom-modal" class="image-zoom-modal">
-      <div class="modal-overlay"></div>
-      <div class="image-zoom-wrapper">
-        <button class="modal-close-btn" aria-label="Закрити зображення">
-          <i class="fas fa-times"></i>
-        </button>
-        <img id="product-image-zoom-img" src="" alt="" class="image-zoom-img" />
       </div>
     </div>
 
