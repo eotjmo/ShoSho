@@ -1,7 +1,8 @@
 html,
 body {
   height: 100%;
-  overflow: hidden; /* Убираем общий скролл страницы */
+  overflow-x: hidden; /* Убираем горизонтальный скролл */
+  overflow-y: auto; /* Разрешаем вертикальный скролл */
 }
 
 body {
@@ -13,6 +14,9 @@ body {
   color: #333;
   display: flex;
   flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 /* DOWNLOAD FROM BACKEND ANIMATION */
@@ -68,10 +72,13 @@ body {
 /* 1. Верхній банер */
 .banner {
   height: 250px;
+  min-height: 200px;
   background-image: url("images/main-background-3.jpg"); /* Я взяв банер з вашого скріншоту */
   background-size: cover;
   background-position: center;
+  background-repeat: no-repeat;
   position: relative;
+  width: 100%;
 }
 
 .lang-switcher {
@@ -97,7 +104,7 @@ body {
   width: 100%; /* Фиксированная ширина */
   margin: 0 auto; /* Центрування */
   padding: 0 20px;
-  height: 100%; /* Для правильной работы flex */
+  min-height: 100vh; /* Мінімальна висота для правильной работы flex */
   display: flex;
   flex-direction: column;
   box-sizing: border-box; /* Учитываем padding в ширине */
@@ -109,6 +116,8 @@ body {
   border-radius: 32px;
   padding: 24px;
   box-shadow: 0 15px 100px rgba(0, 0, 0, 0.05);
+  width: 100%;
+  box-sizing: border-box;
 }
 
 /* 4. Верхня картка з інформацією */
@@ -126,17 +135,25 @@ body {
   border-radius: 50%;
   border: 4px solid #fff;
   margin-bottom: 10px;
+  object-fit: cover;
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .restaurant-info h1 {
   font-size: 2em;
   margin: 10px 0;
+  line-height: 1.2;
+  word-wrap: break-word;
 }
 
 .restaurant-info p {
   font-size: 1em;
   color: #000000;
   margin: 10px;
+  line-height: 1.5;
+  word-wrap: break-word;
 }
 
 /* 5. Контейнер для двох колонок */
@@ -144,6 +161,8 @@ body {
   display: flex; /* Вмикаємо Flexbox */
   gap: 20px; /* Відстань між колонками */
   margin-top: 20px;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 /* 6. Ліва колонка (Меню) */
@@ -199,6 +218,9 @@ body {
 
   /* Плавний перехід при наведенні */
   transition: transform 0.2s ease, box-shadow 0.2s ease;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 56px; /* Мінімальна висота для кращого touch target */
 }
 
 .menu-link:hover {
@@ -206,6 +228,14 @@ body {
   /* Злегка збільшуємо кнопку при наведенні */
   transform: scale(1.02);
   box-shadow: 0 6px 1px rgba(255, 157, 0, 0.05);
+}
+
+/* Покращення для touch пристроїв */
+@media (hover: none) and (pointer: coarse) {
+  .menu-link:active {
+    transform: scale(0.98);
+    background-color: #f9f9f9;
+  }
 }
 
 .menu-link i {
@@ -273,9 +303,118 @@ body {
   /* Задаємо висоту, щоб він фізично був на сторінці */
   height: 100px;
   margin-top: 20px; /* Відступ від карток зверху */
+  flex-shrink: 0;
 }
-/* 8. Адаптивність (для мобільних, index.html) */
-@media (max-width: 768px) {
+
+/* =========================================
+   АДАПТИВНІСТЬ ДЛЯ РІЗНИХ ПРИСТРОЇВ
+   ========================================= */
+
+/* Великі екрани (більше 1400px) */
+@media (min-width: 1400px) {
+  .container {
+    max-width: 1400px;
+    padding: 0 40px;
+  }
+
+  .banner {
+    height: 300px;
+  }
+
+  .restaurant-info {
+    margin-top: -100px;
+  }
+
+  .restaurant-info .logo {
+    width: 100px;
+    height: 100px;
+  }
+
+  .card {
+    padding: 32px;
+  }
+
+  .content-columns {
+    gap: 30px;
+  }
+}
+
+/* Середні екрани та планшети в альбомній орієнтації (1024px - 1400px) */
+@media (max-width: 1399px) and (min-width: 1024px) {
+  .container {
+    max-width: 1200px;
+    padding: 0 30px;
+  }
+
+  .banner {
+    height: 280px;
+  }
+
+  .restaurant-info {
+    margin-top: -90px;
+  }
+
+  .content-columns {
+    gap: 24px;
+  }
+}
+
+/* Планшети (768px - 1023px) */
+@media (max-width: 1023px) and (min-width: 768px) {
+  .container {
+    padding: 0 24px 30px;
+  }
+
+  .banner {
+    height: 260px;
+  }
+
+  .restaurant-info {
+    margin-top: -70px;
+    padding: 22px;
+  }
+
+  .restaurant-info .logo {
+    width: 75px;
+    height: 75px;
+  }
+
+  .restaurant-info h1 {
+    font-size: 1.8em;
+  }
+
+  .content-columns {
+    gap: 20px;
+  }
+
+  .card {
+    padding: 22px;
+    border-radius: 28px;
+  }
+
+  .menu-sections h2,
+  .about-section h2 {
+    font-size: 1.15em;
+    margin-bottom: 28px;
+  }
+
+  .menu-link {
+    font-size: 1.05em;
+    padding: 17px 19px;
+  }
+
+  .info-block {
+    gap: 14px;
+  }
+
+  .info-block .about-icon {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+/* Мобільні пристрої (480px - 767px) */
+@media (max-width: 767px) {
   .container {
     padding: 0 18px 24px;
   }
@@ -283,15 +422,34 @@ body {
   .content-columns {
     flex-direction: column; /* Ставимо колонки одна під одною */
     gap: 20px;
+    margin-top: 16px;
   }
 
   .restaurant-info {
     margin-top: -60px; /* Зменшуємо "наїзд" */
     padding: 20px;
+    border-radius: 28px;
+  }
+
+  .restaurant-info .logo {
+    width: 70px;
+    height: 70px;
+    border: 3px solid #fff;
+  }
+
+  .restaurant-info h1 {
+    font-size: 1.6em;
+    margin: 8px 0;
+  }
+
+  .restaurant-info p {
+    font-size: 0.95em;
+    margin: 8px;
   }
 
   .banner {
-    height: 240px; /* більший банер на мобільних */
+    height: 220px;
+    min-height: 180px;
     background-position: center;
     background-size: cover;
   }
@@ -301,25 +459,206 @@ body {
     width: 100%;
   }
 
+  .card {
+    padding: 20px;
+    border-radius: 24px;
+  }
+
+  .menu-sections h2,
+  .about-section h2 {
+    font-size: 1.1em;
+    margin-bottom: 24px;
+  }
+
   .menu-link {
     font-size: 1em;
     padding: 16px 18px; /* трохи вищі та ширші кнопки */
-    margin-bottom: 14px; /* більший відступ між кнопками */
+    margin-bottom: 12px; /* більший відступ між кнопками */
+    min-height: 52px;
+  }
+
+  .menu-link i {
+    font-size: 0.9em;
   }
 
   .about-section .info-block {
     align-items: flex-start;
+    gap: 14px;
+    margin-top: 14px;
+  }
+
+  .info-block .about-icon {
+    width: 22px;
+    height: 22px;
+    padding-top: 6px;
+  }
+
+  .info-block p,
+  .info-block strong {
+    font-size: 1em;
+  }
+
+  .footer {
+    height: 80px;
+    margin-top: 16px;
   }
 }
 
-/* Дуже вузькі екрани */
+/* Маленькі мобільні пристрої (до 480px) */
 @media (max-width: 480px) {
+  .container {
+    padding: 0 16px 20px;
+  }
+
+  .banner {
+    height: 200px;
+    min-height: 160px;
+  }
+
+  .restaurant-info {
+    margin-top: -50px;
+    padding: 18px;
+    border-radius: 20px;
+  }
+
+  .restaurant-info .logo {
+    width: 60px;
+    height: 60px;
+    border: 3px solid #fff;
+    margin-bottom: 8px;
+  }
+
   .restaurant-info h1 {
-    font-size: 1.45em;
+    font-size: 1.4em;
+    margin: 6px 0;
+  }
+
+  .restaurant-info p {
+    font-size: 0.9em;
+    margin: 6px;
+  }
+
+  .card {
+    padding: 18px;
+    border-radius: 20px;
+  }
+
+  .content-columns {
+    gap: 16px;
+    margin-top: 12px;
+  }
+
+  .menu-sections h2,
+  .about-section h2 {
+    font-size: 1.05em;
+    margin-bottom: 20px;
   }
 
   .menu-link {
+    font-size: 0.95em;
     padding: 14px 16px;
+    margin-bottom: 10px;
+    min-height: 48px;
+    border-radius: 14px;
+  }
+
+  .menu-link i {
+    font-size: 0.85em;
+  }
+
+  .info-block {
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .info-block .about-icon {
+    width: 20px;
+    height: 20px;
+    padding-top: 5px;
+  }
+
+  .info-block p,
+  .info-block strong {
+    font-size: 0.95em;
+  }
+
+  .footer {
+    height: 60px;
+    margin-top: 12px;
+  }
+}
+
+/* Дуже маленькі екрани (до 360px) */
+@media (max-width: 360px) {
+  .container {
+    padding: 0 12px 16px;
+  }
+
+  .banner {
+    height: 180px;
+    min-height: 140px;
+  }
+
+  .restaurant-info {
+    margin-top: -45px;
+    padding: 16px;
+  }
+
+  .restaurant-info .logo {
+    width: 55px;
+    height: 55px;
+  }
+
+  .restaurant-info h1 {
+    font-size: 1.25em;
+  }
+
+  .restaurant-info p {
+    font-size: 0.85em;
+  }
+
+  .card {
+    padding: 16px;
+    border-radius: 18px;
+  }
+
+  .menu-link {
+    font-size: 0.9em;
+    padding: 12px 14px;
+    min-height: 44px;
+  }
+
+  .menu-sections h2,
+  .about-section h2 {
+    font-size: 1em;
+    margin-bottom: 18px;
+  }
+}
+
+/* Ландшафтна орієнтація на мобільних */
+@media (max-width: 767px) and (orientation: landscape) {
+  .banner {
+    height: 180px;
+  }
+
+  .restaurant-info {
+    margin-top: -50px;
+    padding: 16px;
+  }
+
+  .restaurant-info .logo {
+    width: 60px;
+    height: 60px;
+  }
+
+  .content-columns {
+    flex-direction: row;
+    gap: 16px;
+  }
+
+  .menu-sections,
+  .about-section {
+    flex: 1;
   }
 }
 
