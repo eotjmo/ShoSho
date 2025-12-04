@@ -254,14 +254,25 @@ function initScrollSpy() {
   const menuContentWrapper = document.querySelector(".menu-content-wrapper");
   const categorySections = document.querySelectorAll(".menu-category-section");
   const categoryListItems = document.querySelectorAll(".category-list li");
+  const mainCategoryNavs = document.querySelectorAll(".category-nav");
 
   if (!menuContentWrapper || categorySections.length === 0) return;
 
-  // Створюємо мапу категорій для швидкого пошуку
+  // Створюємо мапу категорій для швидкого пошуку (підкатегорія -> li елемент)
   const categoryMap = new Map();
   categoryListItems.forEach((li) => {
     const categoryName = li.textContent.trim();
     categoryMap.set(categoryName, li);
+  });
+
+  // Створюємо мапу: підкатегорія -> основна категорія (nav блок)
+  const subcategoryToMainCategoryMap = new Map();
+  mainCategoryNavs.forEach((nav) => {
+    const subcategories = nav.querySelectorAll(".category-list li");
+    subcategories.forEach((li) => {
+      const subcategoryName = li.textContent.trim();
+      subcategoryToMainCategoryMap.set(subcategoryName, nav);
+    });
   });
 
   // Функція для оновлення активної категорії
@@ -296,10 +307,22 @@ function initScrollSpy() {
 
     // Оновлюємо підсвітку в меню
     if (currentCategory) {
+      // Підсвічуємо підкатегорію
       categoryListItems.forEach((li) => li.classList.remove("highlight"));
       const activeLi = categoryMap.get(currentCategory);
       if (activeLi) {
         activeLi.classList.add("highlight");
+      }
+
+      // Визначаємо основну категорію для цієї підкатегорії
+      const mainCategoryNav = subcategoryToMainCategoryMap.get(currentCategory);
+      if (mainCategoryNav) {
+        // Закриваємо всі основні категорії
+        mainCategoryNavs.forEach((nav) => {
+          nav.classList.remove("active");
+        });
+        // Відкриваємо поточну основну категорію
+        mainCategoryNav.classList.add("active");
       }
     }
   }
@@ -516,7 +539,7 @@ async function fetchAndRenderAllMenu(searchQuery = "") {
       emptyMsg.className = "no-results-message";
       emptyMsg.innerHTML = `
         <i class="fas fa-search"></i>
-        <p>Товар не знайдено</p>
+        <p>Товар не знайдено<br>Спробуйте перевірити правильність написання.</p>
       `;
       menuContainer.appendChild(emptyMsg);
       return;
@@ -749,7 +772,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // 2. Клик по ЗАГОЛОВКАМ (Открываем меню + Меняем URL)
+  // 2. Клик по ЗАГОЛОВКАМ (Открываем меню + Меняем URL + Скролим до першої підкатегорії)
   headers.forEach((header) => {
     header.addEventListener("click", () => {
       const currentNav = header.parentNode;
@@ -771,6 +794,33 @@ document.addEventListener("DOMContentLoaded", () => {
       if (currentNav.id) {
         // history.pushState меняет URL тихо (без прыжка страницы)
         history.pushState(null, null, "#" + currentNav.id);
+      }
+
+      // Знаходимо першу підкатегорію і скролимо до неї
+      const firstSubcategory = currentNav.querySelector(".category-list li");
+      if (firstSubcategory) {
+        const categoryName = firstSubcategory.textContent.trim();
+        const categoryId = `category-${categoryName
+          .toLowerCase()
+          .replace(/\s+/g, "-")}`;
+        const categorySection = document.getElementById(categoryId);
+
+        if (categorySection) {
+          const menuContentWrapper = document.querySelector(
+            ".menu-content-wrapper"
+          );
+          if (menuContentWrapper) {
+            const offsetTop = categorySection.offsetTop - 20; // 20px відступ зверху
+            menuContentWrapper.scrollTo({
+              top: offsetTop,
+              behavior: "smooth",
+            });
+
+            // Підсвічуємо першу підкатегорію
+            allListItems.forEach((li) => li.classList.remove("highlight"));
+            firstSubcategory.classList.add("highlight");
+          }
+        }
       }
 
       // Якщо є мобільний селектор і ми на мобільному — синхронізуємо його
