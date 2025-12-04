@@ -2,30 +2,6 @@
 // ФУНКЦИИ ДЛЯ МОДАЛЬНОГО ОКНА ТОВАРА
 // ============================================
 
-// Функція для відкриття модального вікна з зображенням товара
-function openImageZoomModal(imageUrl, imageAlt = "") {
-  if (!imageUrl) return;
-
-  const modal = document.getElementById("image-zoom-modal");
-  const modalImg = document.getElementById("image-zoom-img");
-
-  if (modal && modalImg) {
-    modalImg.src = imageUrl;
-    modalImg.alt = imageAlt || "Зображення товару";
-    modal.classList.add("active");
-    document.body.style.overflow = "hidden";
-  }
-}
-
-// Функція для закриття модального вікна зображення
-function closeImageZoomModal() {
-  const modal = document.getElementById("image-zoom-modal");
-  if (modal) {
-    modal.classList.remove("active");
-    document.body.style.overflow = "";
-  }
-}
-
 // Открыть модальное окно с информацией о товаре
 function openProductModal(item) {
   const modal = document.getElementById("product-modal");
@@ -485,7 +461,7 @@ function updateBookmarksCounter() {
   }
 }
 
-// Глобальна змінна для зберігання всіх товарів
+// Зберігаємо всі товари для пошуку
 let allMenuItems = [];
 
 // Функция для загрузки и отображения всех категорий меню
@@ -498,7 +474,7 @@ async function fetchAndRenderAllMenu(searchQuery = "") {
   }
 
   try {
-    // Загружаем все товары (тільки один раз)
+    // Загружаем все товары (тільки якщо ще не завантажені)
     if (allMenuItems.length === 0) {
       const response = await fetch("/api/menu");
 
@@ -515,35 +491,32 @@ async function fetchAndRenderAllMenu(searchQuery = "") {
       console.log("Завантажено товарів:", allMenuItems.length);
     }
 
-    // Очищаємо контейнер
-    menuContainer.innerHTML = "";
-
     // Фільтруємо товари за пошуковим запитом
     let filteredItems = allMenuItems;
     if (searchQuery && searchQuery.trim() !== "") {
       const query = searchQuery.toLowerCase().trim();
       filteredItems = allMenuItems.filter((item) => {
         const name = (item.name || "").toLowerCase();
-        const subtitle = (item.subtitle || "").toLowerCase();
         const description = (item.description || "").toLowerCase();
+        const subtitle = (item.subtitle || "").toLowerCase();
         return (
           name.includes(query) ||
-          subtitle.includes(query) ||
-          description.includes(query)
+          description.includes(query) ||
+          subtitle.includes(query)
         );
       });
     }
 
+    // Очищаємо контейнер
+    menuContainer.innerHTML = "";
+
     // Если товаров нет
-    if (!filteredItems || filteredItems.length === 0) {
+    if (filteredItems.length === 0) {
       const emptyMsg = document.createElement("div");
-      emptyMsg.className = "search-no-results";
+      emptyMsg.className = "no-results-message";
       emptyMsg.innerHTML = `
-        <div class="no-results-icon">
-          <i class="fas fa-search"></i>
-        </div>
-        <h3 class="no-results-title">Товар не знайдено</h3>
-        <p class="no-results-text">Спробуйте інший запит або перевірте правильність написання</p>
+        <i class="fas fa-search"></i>
+        <p>Товар не знайдено</p>
       `;
       menuContainer.appendChild(emptyMsg);
       return;
@@ -592,8 +565,10 @@ async function fetchAndRenderAllMenu(searchQuery = "") {
       menuContainer.appendChild(categorySection);
     });
 
-    // Ініціалізуємо scroll spy після завантаження всіх товарів
-    initScrollSpy();
+    // Ініціалізуємо scroll spy після завантаження всіх товарів (тільки якщо не пошук)
+    if (!searchQuery || searchQuery.trim() === "") {
+      initScrollSpy();
+    }
   } catch (err) {
     console.error("Не вдалося завантажити меню:", err);
     menuContainer.innerHTML = "<h2>Не вдалося завантажити меню...</h2>";
@@ -661,20 +636,18 @@ function renderMenuItem(item, container) {
         ${
           item.subtitle ? `<h4 class="item-subtitle">${item.subtitle}</h4>` : ""
         }
-        <div class="item-price-wrapper">
-          <div class="item-price">${item.price || 0} ₴</div>
-          <div class="item-image-wrapper">
-            ${
-              item.image_url
-                ? `<img src="${item.image_url}" alt="${item.name}" class="item-image">`
-                : '<div class="item-image-placeholder"></div>'
-            }
-            <button class="item-bookmark-btn ${bookmarkClass}" 
-                    data-item-id="${item._id}" 
-                    aria-label="Додати в закладки">
-              <i class="fas fa-bookmark"></i>
-            </button>
-          </div>
+        <div class="item-price">${item.price || 0} ₴</div>
+        <div class="item-image-wrapper-mobile">
+          ${
+            item.image_url
+              ? `<img src="${item.image_url}" alt="${item.name}" class="item-image">`
+              : '<div class="item-image-placeholder"></div>'
+          }
+          <button class="item-bookmark-btn-mobile ${bookmarkClass}" 
+                  data-item-id="${item._id}" 
+                  aria-label="Додати в закладки">
+            <i class="fas fa-bookmark"></i>
+          </button>
         </div>
         ${
           item.description
@@ -685,6 +658,18 @@ function renderMenuItem(item, container) {
         ${tagsHTML}
       </div>
     </div>
+    <div class="item-image-wrapper">
+      ${
+        item.image_url
+          ? `<img src="${item.image_url}" alt="${item.name}" class="item-image">`
+          : '<div class="item-image-placeholder"></div>'
+      }
+      <button class="item-bookmark-btn ${bookmarkClass}" 
+              data-item-id="${item._id}" 
+              aria-label="Додати в закладки">
+        <i class="fas fa-bookmark"></i>
+      </button>
+    </div>
   `;
 
   // Додаємо картку в контейнер
@@ -692,13 +677,15 @@ function renderMenuItem(item, container) {
 
   // Добавляем обработчик клика на карточку товара
   itemCard.addEventListener("click", (e) => {
-    // Якщо клікнули на кнопку закладки - не відкриваємо модальне вікно товара
-    if (!e.target.closest(".item-bookmark-btn")) {
+    if (
+      !e.target.closest(".item-bookmark-btn") &&
+      !e.target.closest(".item-bookmark-btn-mobile")
+    ) {
       openProductModal(item);
     }
   });
 
-  // Добавляем обработчик для кнопки закладки
+  // Добавляем обработчик для кнопки закладки (ПК версія)
   const bookmarkBtn = itemCard.querySelector(".item-bookmark-btn");
   if (bookmarkBtn) {
     bookmarkBtn.addEventListener("click", (e) => {
@@ -709,50 +696,45 @@ function renderMenuItem(item, container) {
         removeFromBookmarks(itemId);
         bookmarkBtn.classList.remove("active");
         updateModalBookmarkButton(itemId);
+        // Синхронізуємо мобільну кнопку
+        const mobileBtn = itemCard.querySelector(".item-bookmark-btn-mobile");
+        if (mobileBtn) mobileBtn.classList.remove("active");
       } else {
         addToBookmarks(itemId, item);
         bookmarkBtn.classList.add("active");
         updateModalBookmarkButton(itemId);
+        // Синхронізуємо мобільну кнопку
+        const mobileBtn = itemCard.querySelector(".item-bookmark-btn-mobile");
+        if (mobileBtn) mobileBtn.classList.add("active");
+      }
+    });
+  }
+
+  // Добавляем обработчик для кнопки закладки (мобільна версія)
+  const bookmarkBtnMobile = itemCard.querySelector(".item-bookmark-btn-mobile");
+  if (bookmarkBtnMobile) {
+    bookmarkBtnMobile.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const itemId = bookmarkBtnMobile.getAttribute("data-item-id");
+
+      if (bookmarkBtnMobile.classList.contains("active")) {
+        removeFromBookmarks(itemId);
+        bookmarkBtnMobile.classList.remove("active");
+        updateModalBookmarkButton(itemId);
+        // Синхронізуємо ПК кнопку
+        if (bookmarkBtn) bookmarkBtn.classList.remove("active");
+      } else {
+        addToBookmarks(itemId, item);
+        bookmarkBtnMobile.classList.add("active");
+        updateModalBookmarkButton(itemId);
+        // Синхронізуємо ПК кнопку
+        if (bookmarkBtn) bookmarkBtn.classList.add("active");
       }
     });
   }
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  // Обробники для модального вікна зображення
-  const imageZoomModal = document.getElementById("image-zoom-modal");
-  const imageZoomCloseBtn = imageZoomModal?.querySelector(".modal-close-btn");
-  const imageZoomOverlay = imageZoomModal?.querySelector(".modal-overlay");
-
-  if (imageZoomCloseBtn) {
-    imageZoomCloseBtn.addEventListener("click", closeImageZoomModal);
-  }
-
-  if (imageZoomOverlay) {
-    imageZoomOverlay.addEventListener("click", closeImageZoomModal);
-  }
-
-  // Закриття по Escape
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && imageZoomModal?.classList.contains("active")) {
-      closeImageZoomModal();
-    }
-  });
-
-  // Обробник кліку на зображення в модальному вікні товара
-  const modalProductImage = document.getElementById("modal-product-image");
-  if (modalProductImage) {
-    modalProductImage.addEventListener("click", () => {
-      const imageUrl = modalProductImage.src;
-      const imageAlt = modalProductImage.alt;
-      if (imageUrl) {
-        openImageZoomModal(imageUrl, imageAlt);
-      }
-    });
-    // Додаємо курсор для індикації, що можна клікнути
-    modalProductImage.style.cursor = "zoom-in";
-  }
-
   const headers = document.querySelectorAll(".category-title-main");
   const allListItems = document.querySelectorAll(".category-list li");
   const mobileMainSelect = document.getElementById("mobile-main-select");
@@ -1093,42 +1075,6 @@ document.addEventListener("DOMContentLoaded", () => {
   // (Это необходимо, если изображения загружаются динамически из script.js)
   setTimeout(initMarketingModalImages, 100);
 
-  // Функціональність пошуку
-  const searchInput = document.getElementById("menu-search-input");
-  let searchTimeout;
-
-  if (searchInput) {
-    // Обробник введення тексту з затримкою (debounce)
-    searchInput.addEventListener("input", (e) => {
-      clearTimeout(searchTimeout);
-      const query = e.target.value;
-
-      // Додаємо анімацію пошуку
-      searchInput.classList.add("searching");
-
-      searchTimeout = setTimeout(() => {
-        fetchAndRenderAllMenu(query);
-        searchInput.classList.remove("searching");
-
-        // Якщо є запит, додаємо клас active
-        if (query.trim() !== "") {
-          searchInput.classList.add("has-query");
-        } else {
-          searchInput.classList.remove("has-query");
-        }
-      }, 300); // Затримка 300мс
-    });
-
-    // Обробник очищення пошуку
-    searchInput.addEventListener("focus", () => {
-      searchInput.classList.add("focused");
-    });
-
-    searchInput.addEventListener("blur", () => {
-      searchInput.classList.remove("focused");
-    });
-  }
-
   // Открытие модального окна при клике на рекламное изображение
   zoomableImages.forEach((img) => {
     img.addEventListener("click", () => {
@@ -1234,4 +1180,49 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
   });
+
+  // Пошук товарів
+  const searchInput = document.getElementById("menu-search-input");
+  const searchBar = document.querySelector(".search-bar");
+  let searchTimeout;
+
+  // Функція debounce для пошуку
+  function debounce(func, wait) {
+    return function executedFunction(...args) {
+      const later = () => {
+        clearTimeout(searchTimeout);
+        func(...args);
+      };
+      clearTimeout(searchTimeout);
+      searchTimeout = setTimeout(later, wait);
+    };
+  }
+
+  // Обробник пошуку
+  if (searchInput) {
+    searchInput.addEventListener("input", (e) => {
+      const query = e.target.value.trim();
+
+      // Додаємо анімацію при введенні
+      if (query.length > 0) {
+        searchBar.classList.add("searching");
+      } else {
+        searchBar.classList.remove("searching");
+      }
+
+      // Виконуємо пошук з debounce
+      debounce(() => {
+        fetchAndRenderAllMenu(query);
+      }, 300)();
+    });
+
+    // Очищення пошуку при натисканні Escape
+    searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        searchInput.value = "";
+        searchBar.classList.remove("searching");
+        fetchAndRenderAllMenu("");
+      }
+    });
+  }
 });

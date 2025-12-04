@@ -742,6 +742,43 @@ body {
     grid-row: 1 / span 2;
   }
 
+  /* Виправляємо marketing-div на ПК */
+  #marketing-div {
+    height: 350px;
+    min-height: 350px;
+    max-height: 350px;
+    margin-bottom: 30px;
+  }
+
+  .slider-container {
+    width: 100%;
+    max-width: 1400px;
+    height: 350px;
+  }
+
+  /* Збільшуємо фото в картках на ПК */
+  .item-image-wrapper {
+    width: 220px;
+    height: 220px;
+  }
+
+  /* На ПК: item-image справа від всього item-content */
+  .menu-item-card {
+    flex-direction: row; /* Горизонтальне розташування */
+    justify-content: space-between;
+  }
+
+  .item-content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .item-image-wrapper {
+    width: 250px;
+    height: 250px;
+    flex-shrink: 0;
+  }
+
   .menu-header-content {
     flex-direction: row;
     align-items: center;
@@ -976,10 +1013,33 @@ body {
 }
 
 /* Анімації для пошуку */
-.search-bar input.searching {
-  border-color: #ffc800;
-  box-shadow: 0 0 8px rgba(255, 200, 0, 0.4);
+.search-bar.searching {
   animation: searchPulse 1.5s ease-in-out infinite;
+}
+
+.search-bar.searching .fa-search {
+  color: #ffc800;
+  animation: iconBounce 1s ease-in-out infinite;
+}
+
+@keyframes searchPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 200, 0, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(255, 200, 0, 0);
+  }
+}
+
+@keyframes iconBounce {
+  0%,
+  100% {
+    transform: translateY(-50%) scale(1);
+  }
+  50% {
+    transform: translateY(-50%) scale(1.1);
+  }
 }
 
 .search-bar input.has-query {
@@ -1002,6 +1062,30 @@ body {
 }
 
 /* Стилі для повідомлення про відсутність результатів */
+.no-results-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  text-align: center;
+  animation: fadeInUp 0.5s ease-out;
+}
+
+.no-results-message i {
+  font-size: 64px;
+  color: #ffc800;
+  margin-bottom: 20px;
+  animation: iconBounce 2s ease-in-out infinite;
+}
+
+.no-results-message p {
+  font-size: 20px;
+  color: #666;
+  font-weight: 500;
+  margin: 0;
+}
+
 .search-no-results {
   display: flex;
   flex-direction: column;
@@ -1381,8 +1465,17 @@ body {
   overflow-x: auto;
   overflow-y: hidden;
   padding-bottom: 4px;
+  padding-left: 16px;
+  padding-right: 16px;
   flex-wrap: nowrap; /* усе в один ряд */
   -webkit-overflow-scrolling: touch; /* плавний скрол на iOS/Android */
+  scroll-behavior: smooth;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE and Edge */
+}
+
+.mobile-menu-tabs::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, Opera */
 }
 
 .mobile-subcategory-pill {
@@ -1394,6 +1487,14 @@ body {
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.3s ease;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mobile-subcategory-pill:active {
+  transform: scale(0.95);
 }
 
 .mobile-subcategory-pill.active {
@@ -1480,6 +1581,26 @@ body {
     grid-row: auto;
     height: auto;
     max-height: none;
+    -webkit-overflow-scrolling: touch; /* Плавний скрол на iOS */
+    scroll-behavior: smooth;
+  }
+
+  /* Зручний скрол для всього сайту на мобільних */
+  html {
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    -webkit-overflow-scrolling: touch;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  /* Покращуємо скрол для контейнера меню */
+  #menu-content-list {
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
   }
 
   #marketing-div {
@@ -2019,19 +2140,29 @@ body {
 
 .product-modal {
   display: none;
+
   position: fixed;
+
   top: 0;
+
   left: 0;
+
   width: 100%;
+
   height: 100%;
+
   z-index: 10000;
+
   overflow-y: auto;
 }
 
 .product-modal.active {
   display: flex;
+
   justify-content: center;
+
   align-items: center;
+
   animation: fadeIn 0.3s ease;
 }
 
@@ -2039,6 +2170,7 @@ body {
   from {
     opacity: 0;
   }
+
   to {
     opacity: 1;
   }
@@ -2046,167 +2178,253 @@ body {
 
 .modal-overlay {
   position: fixed;
+
   top: 0;
+
   left: 0;
+
   width: 100%;
+
   height: 100%;
+
   background-color: rgba(0, 0, 0, 0.7);
+
   backdrop-filter: blur(5px);
 }
 
 .modal-content-wrapper {
   position: relative;
+
   width: 90%;
+
   max-width: 900px;
+
   margin: 40px auto;
+
   z-index: 10001;
+
   animation: slideUp 0.3s ease;
 }
 
 @keyframes slideUp {
   from {
     transform: translateY(50px);
+
     opacity: 0;
   }
+
   to {
     transform: translateY(0);
+
     opacity: 1;
   }
 }
 
 .modal-close-btn {
   position: absolute;
+
   top: -40px;
+
   right: 0;
+
   background: rgba(255, 255, 255, 0.9);
+
   border: none;
+
   width: 40px;
+
   height: 40px;
+
   border-radius: 50%;
+
   cursor: pointer;
+
   display: flex;
+
   align-items: center;
+
   justify-content: center;
+
   z-index: 10002;
+
   transition: all 0.3s ease;
+
   color: #333;
+
   font-size: 20px;
 }
 
 .modal-close-btn:hover {
   background: #fff;
+
   transform: rotate(90deg);
+
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
 
 .modal-content {
   background: #fff;
+
   border-radius: 20px;
+
   overflow: hidden;
+
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+
   display: flex;
+
   flex-direction: column;
+
   max-height: 90vh;
 }
 
 .modal-image-section {
   width: 100%;
+
   height: 300px;
+
   overflow: hidden;
+
   background: #4caf50;
+
   position: relative;
 }
 
 .modal-product-image {
   width: 100%;
+
   height: 100%;
+
   object-fit: cover;
 }
 
 .modal-info-section {
   padding: 30px;
+
   overflow-y: auto;
+
   max-height: calc(90vh - 300px);
 }
 
 .modal-product-name {
   font-size: 2em;
+
   font-weight: bold;
+
   color: #000;
+
   margin: 0 0 10px 0;
 }
 
 .modal-product-subtitle {
   font-size: 1.3em;
+
   font-weight: bold;
+
   color: #000;
+
   margin: 0 0 20px 0;
 }
 
 .modal-price-section {
   display: flex;
+
   align-items: center;
+
   gap: 15px;
+
   margin-bottom: 20px;
 }
 
 .modal-product-price {
   font-size: 1.8em;
+
   font-weight: bold;
+
   color: #000;
 }
 
 .modal-product-weight {
   font-size: 1em;
+
   color: #888;
 }
 
 .modal-product-description {
   font-size: 1.1em;
+
   color: #666;
+
   line-height: 1.6;
+
   margin: 0 0 20px 0;
 }
 
 .modal-product-tags {
   display: flex;
+
   gap: 10px;
+
   flex-wrap: wrap;
+
   margin-bottom: 30px;
 }
 
 .modal-product-tags .item-tag {
   display: inline-flex;
+
   align-items: center;
+
   gap: 4px;
+
   padding: 6px 12px;
+
   background-color: #ffe5e5;
+
   border-radius: 12px;
+
   font-size: 0.9em;
+
   color: #000;
+
   font-weight: 500;
 }
 
 .modal-bookmark-btn {
   display: flex;
+
   align-items: center;
+
   gap: 10px;
+
   padding: 12px 24px;
+
   background: #ffd500;
+
   border: none;
+
   border-radius: 12px;
+
   cursor: pointer;
+
   font-size: 1em;
+
   font-weight: 600;
+
   color: #000;
+
   transition: all 0.3s ease;
+
   width: 100%;
+
   justify-content: center;
 }
 
 .modal-bookmark-btn:hover {
   background: #ffc800;
+
   transform: translateY(-2px);
+
   box-shadow: 0 4px 12px rgba(255, 200, 0, 0.4);
 }
 
@@ -2257,17 +2475,24 @@ body {
   padding: 20px;
   margin-bottom: 20px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-  transition: box-shadow 0.5s ease, border 0.5s ease, transform 0.3s ease;
-  border: 2px solid #ff880000;
+  transition: box-shadow 0.5s ease, transform 0.3s ease;
+  border: none;
+  outline: none;
   cursor: pointer; /* Курсор указывает, что можно кликнуть */
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
 }
 
 .menu-item-card:hover {
   box-shadow: 0 4px 12px rgba(255, 196, 0, 0.107);
   transition: all 0.5s;
   cursor: pointer;
-  border-color: #ffd500;
-  border: 2px solid #ffd500;
+}
+
+.menu-item-card:focus {
+  outline: none;
+  border: none;
 }
 
 /* Анімація появи картки при пошуку */
@@ -2296,18 +2521,30 @@ body {
 .item-content {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 12px;
   align-items: flex-start;
+  outline: none;
+  flex: 1;
+  min-width: 0;
 }
 
 .item-info {
   width: 100%;
   min-width: 0; /* Позволяет тексту обрезаться при необходимости */
+  outline: none;
+}
+
+.item-content * {
+  outline: none;
+}
+
+.item-content *:focus {
+  outline: none;
 }
 
 .item-price-wrapper {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: flex-start;
   gap: 20px;
   width: 100%;
@@ -2340,8 +2577,9 @@ body {
 .item-description {
   font-size: 0.95em;
   color: #666;
-  margin: 0 0 8px 0;
+  margin: 0;
   line-height: 1.5;
+  flex: 1;
 }
 
 .item-weight {
@@ -2373,33 +2611,27 @@ body {
 .item-image-wrapper {
   position: relative;
   flex-shrink: 0;
-  width: 150px;
-  height: 150px;
+  width: 200px;
+  height: 200px;
   border-radius: 12px;
   overflow: hidden;
   background-color: #4caf50; /* Зеленый фон как на скриншоте */
-}
-
-/* Для нового розташування в item-price-wrapper */
-.item-price-wrapper .item-image-wrapper {
-  width: 120px;
-  height: 120px;
 }
 
 .item-image {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  cursor: zoom-in;
+  cursor: default;
   transition: opacity 0.3s ease;
 }
 
 .item-image:hover {
-  opacity: 0.9;
+  opacity: 1;
 }
 
 .item-image-wrapper {
-  cursor: zoom-in;
+  cursor: default;
 }
 
 .item-image-placeholder {
@@ -2443,25 +2675,72 @@ body {
   color: #000000;
 }
 
+/* Мобільне зображення всередині item-info */
+.item-image-wrapper-mobile {
+  display: none;
+}
+
 /* Адаптивность для мобильных */
 @media (max-width: 768px) {
-  .item-content {
+  .menu-item-card {
     flex-direction: column;
   }
 
-  .item-price-wrapper {
-    flex-direction: column;
-    gap: 12px;
+  .item-image-wrapper {
+    display: none; /* Ховаємо ПК зображення на мобільних */
   }
 
-  .item-price-wrapper .item-image-wrapper {
+  .item-image-wrapper-mobile {
+    display: block;
+    position: relative;
     width: 100%;
     height: 200px;
-    order: 1; /* Зображення після ціни */
+    margin: 12px 0;
+    border-radius: 12px;
+    overflow: hidden;
   }
 
-  .item-price {
-    order: 0; /* Ціна перед зображенням */
+  .item-image-wrapper-mobile .item-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .item-bookmark-btn-mobile {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #fff;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    transition: all 0.2s ease;
+    z-index: 2;
+  }
+
+  .item-bookmark-btn-mobile:hover {
+    background: #ffffff;
+    transform: scale(1.1);
+  }
+
+  .item-bookmark-btn-mobile.active {
+    background: #ffd500;
+    transform: scale(1.1);
+  }
+
+  .item-bookmark-btn-mobile i {
+    color: #000000;
+    font-size: 1em;
+  }
+
+  .item-bookmark-btn-mobile.active i {
+    color: #000000;
   }
 
   .item-name {
