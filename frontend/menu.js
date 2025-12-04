@@ -433,19 +433,29 @@ function updateBookmarksCounter() {
   const bookmarksBtn = document.querySelector(".bookmarks-btn");
   const bookmarksBtnText = bookmarksBtn?.querySelector("span");
 
-  if (bookmarksBtn && bookmarksBtnText) {
-    // Обновляем текст
+  if (bookmarksBtn) {
+    const bookmarksBtnIcon = bookmarksBtn.querySelector("i");
+    const bookmarksBtnText = bookmarksBtn.querySelector("span");
+
     if (count === 0) {
-      bookmarksBtnText.textContent = "Закладки порожні";
+      if (bookmarksBtnText) {
+        bookmarksBtnText.innerHTML = "Закладки порожні";
+      }
       bookmarksBtn.classList.remove("has-items");
-    } else if (count === 1) {
-      bookmarksBtnText.textContent = "1 позиція";
-      bookmarksBtn.classList.add("has-items");
-    } else if (count >= 2 && count <= 4) {
-      bookmarksBtnText.textContent = `${count} позиції`;
-      bookmarksBtn.classList.add("has-items");
     } else {
-      bookmarksBtnText.textContent = `${count} позицій`;
+      // Створюємо структуру з числом і словом в один ряд
+      let text = "";
+      if (count === 1) {
+        text = `<span class="bookmarks-count-number">1</span> <span class="bookmarks-count-text">позиція</span>`;
+      } else if (count >= 2 && count <= 4) {
+        text = `<span class="bookmarks-count-number">${count}</span> <span class="bookmarks-count-text">позиції</span>`;
+      } else {
+        text = `<span class="bookmarks-count-number">${count}</span> <span class="bookmarks-count-text">позицій</span>`;
+      }
+
+      if (bookmarksBtnText) {
+        bookmarksBtnText.innerHTML = text;
+      }
       bookmarksBtn.classList.add("has-items");
     }
   }
@@ -601,7 +611,21 @@ function renderMenuItem(item, container) {
         ${
           item.subtitle ? `<h4 class="item-subtitle">${item.subtitle}</h4>` : ""
         }
-        <div class="item-price">${item.price || 0} ₴</div>
+        <div class="item-price-wrapper">
+          <div class="item-price">${item.price || 0} ₴</div>
+          <div class="item-image-wrapper">
+            ${
+              item.image_url
+                ? `<img src="${item.image_url}" alt="${item.name}" class="item-image">`
+                : '<div class="item-image-placeholder"></div>'
+            }
+            <button class="item-bookmark-btn ${bookmarkClass}" 
+                    data-item-id="${item._id}" 
+                    aria-label="Додати в закладки">
+              <i class="fas fa-bookmark"></i>
+            </button>
+          </div>
+        </div>
         ${
           item.description
             ? `<p class="item-description">${item.description}</p>`
@@ -609,18 +633,6 @@ function renderMenuItem(item, container) {
         }
         ${item.weight ? `<span class="item-weight">${item.weight}</span>` : ""}
         ${tagsHTML}
-      </div>
-      <div class="item-image-wrapper">
-        ${
-          item.image_url
-            ? `<img src="${item.image_url}" alt="${item.name}" class="item-image">`
-            : '<div class="item-image-placeholder"></div>'
-        }
-        <button class="item-bookmark-btn ${bookmarkClass}" 
-                data-item-id="${item._id}" 
-                aria-label="Додати в закладки">
-          <i class="fas fa-bookmark"></i>
-        </button>
       </div>
     </div>
   `;
