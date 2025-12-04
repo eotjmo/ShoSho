@@ -485,8 +485,11 @@ function updateBookmarksCounter() {
   }
 }
 
+// Глобальна змінна для зберігання всіх товарів
+let allMenuItems = [];
+
 // Функция для загрузки и отображения всех категорий меню
-async function fetchAndRenderAllMenu() {
+async function fetchAndRenderAllMenu(searchQuery = "") {
   const menuContainer = document.getElementById("menu-content-list");
 
   if (!menuContainer) {
@@ -495,37 +498,60 @@ async function fetchAndRenderAllMenu() {
   }
 
   try {
-    // Загружаем все товары
-    const response = await fetch("/api/menu");
+    // Загружаем все товары (тільки один раз)
+    if (allMenuItems.length === 0) {
+      const response = await fetch("/api/menu");
 
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      throw new Error(
-        `Помилка сервера: ${response.status} - ${
-          errorData.error || response.statusText
-        }`
-      );
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(
+          `Помилка сервера: ${response.status} - ${
+            errorData.error || response.statusText
+          }`
+        );
+      }
+
+      allMenuItems = await response.json();
+      console.log("Завантажено товарів:", allMenuItems.length);
     }
-
-    const menuItems = await response.json();
-    console.log("Завантажено товарів:", menuItems.length);
 
     // Очищаємо контейнер
     menuContainer.innerHTML = "";
 
+    // Фільтруємо товари за пошуковим запитом
+    let filteredItems = allMenuItems;
+    if (searchQuery && searchQuery.trim() !== "") {
+      const query = searchQuery.toLowerCase().trim();
+      filteredItems = allMenuItems.filter((item) => {
+        const name = (item.name || "").toLowerCase();
+        const subtitle = (item.subtitle || "").toLowerCase();
+        const description = (item.description || "").toLowerCase();
+        return (
+          name.includes(query) ||
+          subtitle.includes(query) ||
+          description.includes(query)
+        );
+      });
+    }
+
     // Если товаров нет
-    if (!menuItems || menuItems.length === 0) {
-      const emptyMsg = document.createElement("p");
-      emptyMsg.style.cssText =
-        "text-align: center; color: #888; padding: 40px;";
-      emptyMsg.textContent = "Меню поки що порожнє";
+    if (!filteredItems || filteredItems.length === 0) {
+      const emptyMsg = document.createElement("div");
+      emptyMsg.className = "search-no-results";
+      emptyMsg.innerHTML = `
+        <div class="no-results-icon">
+          <i class="fas fa-search"></i>
+        </div>
+        <h3 class="no-results-title">Товар не знайдено</h3>
+        <p class="no-results-text">Спробуйте інший запит або перевірте правильність написання</p>
+      `;
       menuContainer.appendChild(emptyMsg);
       return;
     }
 
     // Группируем товары по категориям
     const categoriesMap = {};
-    menuItems.forEach((item) => {
+    filteredItems.forEach((item) => {
       const category = item.category || "Інше";
       if (!categoriesMap[category]) {
         categoriesMap[category] = [];
@@ -1066,6 +1092,42 @@ document.addEventListener("DOMContentLoaded", () => {
   // Инициализируем изображения при загрузке
   // (Это необходимо, если изображения загружаются динамически из script.js)
   setTimeout(initMarketingModalImages, 100);
+
+  // Функціональність пошуку
+  const searchInput = document.getElementById("menu-search-input");
+  let searchTimeout;
+
+  if (searchInput) {
+    // Обробник введення тексту з затримкою (debounce)
+    searchInput.addEventListener("input", (e) => {
+      clearTimeout(searchTimeout);
+      const query = e.target.value;
+
+      // Додаємо анімацію пошуку
+      searchInput.classList.add("searching");
+
+      searchTimeout = setTimeout(() => {
+        fetchAndRenderAllMenu(query);
+        searchInput.classList.remove("searching");
+
+        // Якщо є запит, додаємо клас active
+        if (query.trim() !== "") {
+          searchInput.classList.add("has-query");
+        } else {
+          searchInput.classList.remove("has-query");
+        }
+      }, 300); // Затримка 300мс
+    });
+
+    // Обробник очищення пошуку
+    searchInput.addEventListener("focus", () => {
+      searchInput.classList.add("focused");
+    });
+
+    searchInput.addEventListener("blur", () => {
+      searchInput.classList.remove("focused");
+    });
+  }
 
   // Открытие модального окна при клике на рекламное изображение
   zoomableImages.forEach((img) => {
