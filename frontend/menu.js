@@ -258,6 +258,12 @@ function initScrollSpy() {
 
   if (!menuContentWrapper || categorySections.length === 0) return;
 
+  // Ініціалізуємо глобальні змінні для збереження вибраної користувачем категорії
+  if (window.userSelectedCategory === undefined) {
+    window.userSelectedCategory = null;
+    window.userSelectionTimeout = null;
+  }
+
   // Створюємо мапу категорій для швидкого пошуку (підкатегорія -> li елемент)
   const categoryMap = new Map();
   categoryListItems.forEach((li) => {
@@ -277,9 +283,19 @@ function initScrollSpy() {
 
   // Функція для оновлення активної категорії
   function updateActiveCategory() {
+    // Якщо відбувається програмний скрол, не оновлюємо категорію
+    if (menuContentWrapper.dataset.programmaticScroll === "true") {
+      return;
+    }
+
+    // Якщо користувач нещодавно вибрав категорію, не змінюємо її
+    if (window.userSelectedCategory && window.userSelectionTimeout) {
+      return;
+    }
+
     const scrollTop = menuContentWrapper.scrollTop;
     const viewportHeight = menuContentWrapper.clientHeight;
-    const triggerPoint = scrollTop + viewportHeight * 0.2; // Точка спрацьовування - 20% від верху видимої області
+    const triggerPoint = scrollTop - 400; // Точка спрацьовування - 400px вище viewport (щоб не спрацьовував під час програмного скролу)
 
     let currentCategory = null;
 
@@ -323,13 +339,118 @@ function initScrollSpy() {
         });
         // Відкриваємо поточну основну категорію
         mainCategoryNav.classList.add("active");
+
+        // На мобільних пристроях оновлюємо мобільні підкатегорії та селектор
+        if (window.innerWidth <= 768) {
+          const mobileMainSelect =
+            document.getElementById("mobile-main-select");
+          const mobileSubTabs = document.querySelector(
+            ".mobile-subcategory-tabs"
+          );
+
+          // Перевіряємо, чи змінилась основна категорія
+          const previousMainCategory = mobileMainSelect
+            ? mobileMainSelect.value
+            : null;
+          if (
+            mobileMainSelect &&
+            mainCategoryNav.id &&
+            previousMainCategory !== mainCategoryNav.id
+          ) {
+            // Якщо змінилась основна категорія, перебудовуємо підкатегорії без автоматичного скролу
+            mobileMainSelect.value = mainCategoryNav.id;
+            // Встановлюємо прапорець, щоб не викликати автоматичний скрол
+            mobileMainSelect.setAttribute("data-skip-autoscroll", "true");
+            // Викликаємо функцію для перебудови підкатегорій через обробник change події
+            mobileMainSelect.dispatchEvent(new Event("change"));
+          } else if (mobileMainSelect && mainCategoryNav.id) {
+            // Якщо основна категорія не змінилась, просто оновлюємо значення (якщо потрібно)
+            if (mobileMainSelect.value !== mainCategoryNav.id) {
+              mobileMainSelect.value = mainCategoryNav.id;
+            }
+          }
+
+          // Оновлюємо активний "чіпс" підкатегорії
+          if (mobileSubTabs) {
+            const pills = mobileSubTabs.querySelectorAll(
+              ".mobile-subcategory-pill"
+            );
+            pills.forEach((pill) => {
+              pill.classList.remove("active");
+              if (pill.textContent.trim() === currentCategory) {
+                pill.classList.add("active");
+                // Прокручуємо до активної пілюлі, якщо вона не видима
+                setTimeout(() => {
+                  pill.scrollIntoView({
+                    behavior: "smooth",
+                    block: "nearest",
+                    inline: "center",
+                  });
+                }, 100);
+              }
+            });
+          }
+        }
       }
     }
   }
 
+  // Функція для програмного скролу з тимчасовим вимкненням scroll spy
+  function programmaticScrollTo(target, options = {}) {
+    // Встановлюємо прапорець програмного скролу
+    menuContentWrapper.dataset.programmaticScroll = "true";
+
+    // Виконуємо скрол
+    menuContentWrapper.scrollTo({
+      top: target,
+      behavior: options.behavior || "smooth",
+    });
+
+    // Визначаємо час завершення скролу (для smooth скролу приблизно 500-1000ms)
+    const scrollDuration =
+      options.behavior === "smooth" || !options.behavior ? 1500 : 100;
+
+    // Додаємо обробник scrollend для точного визначення завершення скролу
+    let scrollEndTimeout;
+    let isScrollEnded = false;
+    const handleScrollEnd = () => {
+      clearTimeout(scrollEndTimeout);
+      scrollEndTimeout = setTimeout(() => {
+        if (!isScrollEnded) {
+          isScrollEnded = true;
+          menuContentWrapper.removeAttribute("data-programmatic-scroll");
+          // Викликаємо updateActiveCategory після завершення скролу
+          setTimeout(updateActiveCategory, 200);
+          menuContentWrapper.removeEventListener("scroll", handleScrollEnd);
+        }
+      }, 200);
+    };
+
+    menuContentWrapper.addEventListener("scroll", handleScrollEnd);
+
+    // Fallback: знімаємо прапорець після максимального часу очікування
+    setTimeout(() => {
+      if (!isScrollEnded) {
+        isScrollEnded = true;
+        menuContentWrapper.removeAttribute("data-programmatic-scroll");
+        menuContentWrapper.removeEventListener("scroll", handleScrollEnd);
+        // Викликаємо updateActiveCategory після завершення скролу
+        setTimeout(updateActiveCategory, 200);
+      }
+    }, scrollDuration);
+  }
+
+  // Експортуємо функцію для використання в інших місцях
+  window.programmaticScrollTo = programmaticScrollTo;
+
   // Додаємо обробник скролу з throttling для продуктивності
   let scrollTimeout;
   menuContentWrapper.addEventListener("scroll", () => {
+    // Якщо відбувається програмний скрол, не викликаємо updateActiveCategory
+    if (menuContentWrapper.dataset.programmaticScroll === "true") {
+      return;
+    }
+
     if (scrollTimeout) {
       clearTimeout(scrollTimeout);
     }
@@ -810,7 +931,7 @@ document.addEventListener("DOMContentLoaded", () => {
             ".menu-content-wrapper"
           );
           if (menuContentWrapper) {
-            const offsetTop = categorySection.offsetTop - 20; // 20px відступ зверху
+            const offsetTop = categorySection.offsetTop - 120; // 120px відступ зверху для повного відображення першого товару
             menuContentWrapper.scrollTo({
               top: offsetTop,
               behavior: "smooth",
@@ -833,6 +954,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // 2.1. Мобільний селектор основної категорії + "чіпси" підкатегорій
   function buildMobileSubTabsForNav(navId) {
+    // Перевіряємо, чи потрібно пропустити автоматичний скрол (встановлено з scroll spy)
+    const skipAutoScroll =
+      mobileMainSelect &&
+      mobileMainSelect.getAttribute("data-skip-autoscroll") === "true";
+    if (skipAutoScroll) {
+      mobileMainSelect.removeAttribute("data-skip-autoscroll");
+    }
     if (!mobileSubTabs) return;
     const nav = document.getElementById(navId);
     if (!nav) return;
@@ -861,31 +989,60 @@ document.addEventListener("DOMContentLoaded", () => {
         const categorySection = document.getElementById(categoryId);
 
         if (categorySection) {
+          // Зберігаємо вибрану користувачем категорію
+          if (window.userSelectedCategory !== undefined) {
+            window.userSelectedCategory = categoryName;
+            // Очищаємо попередній таймер
+            if (window.userSelectionTimeout) {
+              clearTimeout(window.userSelectionTimeout);
+            }
+            // Встановлюємо таймер на 2 секунди після завершення скролу
+            window.userSelectionTimeout = setTimeout(() => {
+              window.userSelectedCategory = null;
+              window.userSelectionTimeout = null;
+            }, 2000);
+          }
+
+          // Підсвічуємо активний "чіпс" ОДРАЗУ (до скролу)
+          mobileSubTabs
+            .querySelectorAll(".mobile-subcategory-pill")
+            .forEach((p) => p.classList.remove("active"));
+          pill.classList.add("active");
+
           const menuContentWrapper = document.querySelector(
             ".menu-content-wrapper"
           );
           if (menuContentWrapper) {
-            menuContentWrapper.scrollTo({
-              top: categorySection.offsetTop - 20,
-              behavior: "smooth",
-            });
+            // Встановлюємо прапорець програмного скролу ПЕРЕД викликом scrollTo
+            menuContentWrapper.dataset.programmaticScroll = "true";
+
+            // Збільшуємо offset, щоб перший товар був повністю видимий
+            const offsetTop = categorySection.offsetTop - 120;
+            if (window.programmaticScrollTo) {
+              window.programmaticScrollTo(offsetTop, { behavior: "smooth" });
+            } else {
+              menuContentWrapper.scrollTo({
+                top: offsetTop,
+                behavior: "smooth",
+              });
+              // Якщо programmaticScrollTo недоступна, знімаємо прапорець через час
+              setTimeout(() => {
+                menuContentWrapper.removeAttribute("data-programmatic-scroll");
+              }, 1500);
+            }
           }
         }
-
-        // Підсвічування активного "чіпса"
-        mobileSubTabs
-          .querySelectorAll(".mobile-subcategory-pill")
-          .forEach((p) => p.classList.remove("active"));
-        pill.classList.add("active");
       });
 
       mobileSubTabs.appendChild(pill);
     });
 
-    // Після побудови автоматично переходимо до першої підкатегорії
-    const firstPill = mobileSubTabs.querySelector(".mobile-subcategory-pill");
-    if (firstPill) {
-      firstPill.click();
+    // Після побудови автоматично переходимо до першої підкатегорії (тільки якщо не skipAutoScroll)
+    if (!skipAutoScroll) {
+      const firstPill = mobileSubTabs.querySelector(".mobile-subcategory-pill");
+      if (firstPill) {
+        firstPill.click();
+      }
     }
   }
 
@@ -912,21 +1069,61 @@ document.addEventListener("DOMContentLoaded", () => {
       const categorySection = document.getElementById(categoryId);
 
       if (categorySection) {
-        // Скролимо до секції
+        // Зберігаємо вибрану користувачем категорію
+        if (window.userSelectedCategory !== undefined) {
+          window.userSelectedCategory = categoryName;
+          // Очищаємо попередній таймер
+          if (window.userSelectionTimeout) {
+            clearTimeout(window.userSelectionTimeout);
+          }
+          // Встановлюємо таймер на 2 секунди після завершення скролу
+          window.userSelectionTimeout = setTimeout(() => {
+            window.userSelectedCategory = null;
+            window.userSelectionTimeout = null;
+          }, 2000);
+        }
+
+        // Підсвічуємо вибраний пункт ОДРАЗУ (до скролу)
+        allListItems.forEach((li) => li.classList.remove("highlight"));
+        item.classList.add("highlight");
+
+        // Визначаємо основну категорію для цієї підкатегорії і відкриваємо її
+        const mainCategoryNavs = document.querySelectorAll(".category-nav");
+        mainCategoryNavs.forEach((nav) => {
+          const subcategories = nav.querySelectorAll(".category-list li");
+          subcategories.forEach((li) => {
+            if (li === item) {
+              // Закриваємо всі основні категорії
+              mainCategoryNavs.forEach((n) => n.classList.remove("active"));
+              // Відкриваємо поточну основну категорію
+              nav.classList.add("active");
+            }
+          });
+        });
+
+        // Скролимо до секції з тимчасовим вимкненням scroll spy
         const menuContentWrapper = document.querySelector(
           ".menu-content-wrapper"
         );
         if (menuContentWrapper) {
-          const offsetTop = categorySection.offsetTop - 20; // 20px відступ зверху
-          menuContentWrapper.scrollTo({
-            top: offsetTop,
-            behavior: "smooth",
-          });
-        }
+          // Встановлюємо прапорець програмного скролу ПЕРЕД викликом scrollTo
+          menuContentWrapper.dataset.programmaticScroll = "true";
 
-        // Підсвічуємо вибраний пункт
-        allListItems.forEach((li) => li.classList.remove("highlight"));
-        item.classList.add("highlight");
+          // Збільшуємо offset, щоб перший товар був повністю видимий
+          const offsetTop = categorySection.offsetTop - 120; // 120px відступ зверху
+          if (window.programmaticScrollTo) {
+            window.programmaticScrollTo(offsetTop, { behavior: "smooth" });
+          } else {
+            menuContentWrapper.scrollTo({
+              top: offsetTop,
+              behavior: "smooth",
+            });
+            // Якщо programmaticScrollTo недоступна, знімаємо прапорець через час
+            setTimeout(() => {
+              menuContentWrapper.removeAttribute("data-programmatic-scroll");
+            }, 1500);
+          }
+        }
       }
     });
   });
@@ -970,7 +1167,19 @@ document.addEventListener("DOMContentLoaded", () => {
             .replace(/\s+/g, "-")}`;
           const categorySection = document.getElementById(categoryId);
           if (categorySection) {
-            categorySection.scrollIntoView({ behavior: "smooth" });
+            const menuContentWrapper = document.querySelector(
+              ".menu-content-wrapper"
+            );
+            if (menuContentWrapper && window.programmaticScrollTo) {
+              // Збільшуємо offset, щоб перший товар був повністю видимий
+              const offsetTop = categorySection.offsetTop - 120;
+              window.programmaticScrollTo(offsetTop, { behavior: "smooth" });
+            } else if (categorySection) {
+              categorySection.scrollIntoView({
+                behavior: "smooth",
+                block: "start",
+              });
+            }
           }
         }
       }, 500);
