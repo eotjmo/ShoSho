@@ -707,6 +707,89 @@ body {
   box-sizing: border-box;
 }
 
+/* На ПК додаємо logo-link зверху сайдбару */
+@media (min-width: 1024px) {
+  /* Оновлюємо grid для правильного розташування */
+  .menu-page-layout {
+    grid-template-columns: 300px 1fr;
+    grid-template-rows: auto 1fr;
+    gap: 0 30px; /* Горизонтальний gap залишаємо */
+  }
+
+  /* Переміщуємо header всередину сайдбару через CSS */
+  .menu-header {
+    grid-column: 1;
+    grid-row: 1;
+    position: static;
+    border-bottom: 1px solid #f0f0f0;
+    border-right: none;
+    padding: 20px;
+    margin: 0;
+    background: #fff;
+    margin-bottom: 0;
+  }
+
+  .menu-sidebar {
+    grid-column: 1;
+    grid-row: 2;
+    border-top: 1px solid #f0f0f0;
+    padding-top: 20px;
+    margin-top: 0;
+  }
+
+  .menu-content-wrapper {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .menu-header-content {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 0;
+    max-width: 100%;
+  }
+
+  .logo-link {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-link > div {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .header-logo {
+    width: 50px;
+    height: 50px;
+    margin-right: 0;
+    margin-bottom: 0;
+  }
+
+  .header-title {
+    font-size: 1.1em;
+  }
+
+  .header-address {
+    font-size: 0.85em;
+  }
+
+  .header-right {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .bookmarks-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
 /* Правая часть header */
 .header-right {
   display: flex;
@@ -805,6 +888,20 @@ body {
 
   .menu-header-content {
     padding: 0 16px;
+  }
+
+  /* На мобільних header залишається на своєму місці */
+  .menu-header {
+    position: relative;
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .menu-sidebar {
+    grid-column: auto;
+    grid-row: auto;
+    border-top: none;
+    padding-top: 0;
   }
 
   .header-logo {
@@ -1293,6 +1390,14 @@ body {
 
   #marketing-div {
     margin-bottom: 16px;
+    height: 180px;
+    min-height: 180px;
+    max-height: 180px;
+  }
+
+  .slider-container {
+    width: 95%;
+    height: 180px;
   }
 
   .menu-item-card {
@@ -1356,9 +1461,9 @@ body {
   flex-shrink: 0; /* Не сжимается при скролле */
   width: 100%;
   margin-bottom: 30px; /* Убран отступ снизу */
-  height: 300px; /* Фиксированная высота слайдера */
-  min-height: 300px;
-  max-height: 300px;
+  height: 200px; /* Зменшена висота для прямокутного вигляду */
+  min-height: 200px;
+  max-height: 200px;
   display: flex;
   justify-content: center; /* Центрируем слайдер */
   align-items: center;
@@ -1403,9 +1508,9 @@ body {
 /* 2. СТИЛИ САМОГО СЛАЙДЕРА */
 .slider-container {
   position: relative;
-  width: 85%; /* Уменьшена ширина слайдера */
-  max-width: 900px; /* Максимальная ширина */
-  height: 300px; /* Высота баннера */
+  width: 95%; /* Збільшена ширина слайдера */
+  max-width: 1200px; /* Збільшена максимальна ширина */
+  height: 200px; /* Зменшена висота для прямокутного вигляду */
   overflow: hidden;
   border-radius: 20px; /* Скругление углов */
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
@@ -2191,6 +2296,16 @@ body {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  cursor: zoom-in;
+  transition: opacity 0.3s ease;
+}
+
+.item-image:hover {
+  opacity: 0.9;
+}
+
+.item-image-wrapper {
+  cursor: zoom-in;
 }
 
 .item-image-placeholder {

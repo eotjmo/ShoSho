@@ -2,6 +2,30 @@
 // ФУНКЦИИ ДЛЯ МОДАЛЬНОГО ОКНА ТОВАРА
 // ============================================
 
+// Функція для відкриття модального вікна з зображенням товара
+function openImageZoomModal(imageUrl, imageAlt = "") {
+  if (!imageUrl) return;
+
+  const modal = document.getElementById("image-zoom-modal");
+  const modalImg = document.getElementById("image-zoom-img");
+
+  if (modal && modalImg) {
+    modalImg.src = imageUrl;
+    modalImg.alt = imageAlt || "Зображення товару";
+    modal.classList.add("active");
+    document.body.style.overflow = "hidden";
+  }
+}
+
+// Функція для закриття модального вікна зображення
+function closeImageZoomModal() {
+  const modal = document.getElementById("image-zoom-modal");
+  if (modal) {
+    modal.classList.remove("active");
+    document.body.style.overflow = "";
+  }
+}
+
 // Открыть модальное окно с информацией о товаре
 function openProductModal(item) {
   const modal = document.getElementById("product-modal");
@@ -642,6 +666,7 @@ function renderMenuItem(item, container) {
 
   // Добавляем обработчик клика на карточку товара
   itemCard.addEventListener("click", (e) => {
+    // Якщо клікнули на кнопку закладки - не відкриваємо модальне вікно товара
     if (!e.target.closest(".item-bookmark-btn")) {
       openProductModal(item);
     }
@@ -668,6 +693,40 @@ function renderMenuItem(item, container) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  // Обробники для модального вікна зображення
+  const imageZoomModal = document.getElementById("image-zoom-modal");
+  const imageZoomCloseBtn = imageZoomModal?.querySelector(".modal-close-btn");
+  const imageZoomOverlay = imageZoomModal?.querySelector(".modal-overlay");
+
+  if (imageZoomCloseBtn) {
+    imageZoomCloseBtn.addEventListener("click", closeImageZoomModal);
+  }
+
+  if (imageZoomOverlay) {
+    imageZoomOverlay.addEventListener("click", closeImageZoomModal);
+  }
+
+  // Закриття по Escape
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && imageZoomModal?.classList.contains("active")) {
+      closeImageZoomModal();
+    }
+  });
+
+  // Обробник кліку на зображення в модальному вікні товара
+  const modalProductImage = document.getElementById("modal-product-image");
+  if (modalProductImage) {
+    modalProductImage.addEventListener("click", () => {
+      const imageUrl = modalProductImage.src;
+      const imageAlt = modalProductImage.alt;
+      if (imageUrl) {
+        openImageZoomModal(imageUrl, imageAlt);
+      }
+    });
+    // Додаємо курсор для індикації, що можна клікнути
+    modalProductImage.style.cursor = "zoom-in";
+  }
+
   const headers = document.querySelectorAll(".category-title-main");
   const allListItems = document.querySelectorAll(".category-list li");
   const mobileMainSelect = document.getElementById("mobile-main-select");
