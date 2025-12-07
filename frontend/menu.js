@@ -393,6 +393,37 @@ function initScrollSpy() {
               }
             });
           }
+
+          // Оновлюємо мобільний сайдбар
+          const mobileCategoryNavs = document.querySelectorAll(
+            ".mobile-category-nav"
+          );
+          const mobileCategoryLists = document.querySelectorAll(
+            ".mobile-category-list"
+          );
+
+          // Оновлюємо основну категорію в мобільному сайдбарі
+          mobileCategoryNavs.forEach((nav) => {
+            nav.classList.remove("active");
+            if (nav.getAttribute("data-category-id") === mainCategoryNav.id) {
+              nav.classList.add("active");
+            }
+          });
+
+          // Оновлюємо підсвітку підкатегорії в мобільному сайдбарі
+          mobileCategoryLists.forEach((list) => {
+            list.querySelectorAll("li").forEach((li) => {
+              li.classList.remove("highlight");
+              if (li.textContent.trim() === currentCategory) {
+                li.classList.add("highlight");
+                // Розгортаємо категорію, якщо вона згорнута
+                const parentNav = list.closest(".mobile-category-nav");
+                if (parentNav) {
+                  parentNav.classList.add("active");
+                }
+              }
+            });
+          });
         }
       }
     }
@@ -1095,6 +1126,71 @@ document.addEventListener("DOMContentLoaded", () => {
       allListItems.forEach((li) => li.classList.remove("highlight"));
       item.classList.add("highlight");
 
+      // Спеціальна обробка для "Основні страви" - скролимо до marketing-div
+      if (categoryName === "Основні страви") {
+        const marketingDiv = document.getElementById("marketing-div");
+        if (marketingDiv && menuContentWrapper) {
+          // Визначаємо основну категорію і відкриваємо її
+          const mainCategoryNavs = document.querySelectorAll(".category-nav");
+          mainCategoryNavs.forEach((nav) => {
+            const subcategories = nav.querySelectorAll(".category-list li");
+            subcategories.forEach((li) => {
+              if (li === item) {
+                mainCategoryNavs.forEach((n) => n.classList.remove("active"));
+                nav.classList.add("active");
+              }
+            });
+          });
+
+          // Скролимо до marketing-div
+          const offsetTop = marketingDiv.offsetTop - 120;
+          const currentScrollTop = menuContentWrapper.scrollTop;
+          const scrollDistance = Math.abs(offsetTop - currentScrollTop);
+          const estimatedScrollTime = Math.min(
+            Math.max(scrollDistance * 1.2, 2000),
+            6000
+          );
+
+          if (window.programmaticScrollTo) {
+            window.programmaticScrollTo(offsetTop, { behavior: "smooth" });
+            setTimeout(() => {
+              if (
+                menuContentWrapper.dataset.selectedCategory === categoryName
+              ) {
+                menuContentWrapper.removeAttribute("data-programmatic-scroll");
+                const clearDelay = scrollDistance > 2000 ? 1000 : 600;
+                setTimeout(() => {
+                  if (
+                    menuContentWrapper.dataset.selectedCategory === categoryName
+                  ) {
+                    menuContentWrapper.removeAttribute(
+                      "data-selected-category"
+                    );
+                  }
+                }, clearDelay);
+              }
+            }, estimatedScrollTime + 400);
+          } else {
+            menuContentWrapper.scrollTo({
+              top: offsetTop,
+              behavior: "smooth",
+            });
+            setTimeout(() => {
+              menuContentWrapper.removeAttribute("data-programmatic-scroll");
+              const clearDelay = scrollDistance > 2000 ? 1000 : 600;
+              setTimeout(() => {
+                if (
+                  menuContentWrapper.dataset.selectedCategory === categoryName
+                ) {
+                  menuContentWrapper.removeAttribute("data-selected-category");
+                }
+              }, clearDelay);
+            }, estimatedScrollTime);
+          }
+        }
+        return;
+      }
+
       // Знаходимо відповідну секцію
       const categoryId = `category-${categoryName
         .toLowerCase()
@@ -1508,8 +1604,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Обробник пошуку
   if (searchInput) {
+    const marketingDiv = document.getElementById("marketing-div");
+
     searchInput.addEventListener("input", (e) => {
       const query = e.target.value.trim();
+
+      // Показуємо/ховаємо marketing-div залежно від наявності пошукового запиту
+      if (marketingDiv) {
+        if (query.length > 0) {
+          marketingDiv.style.display = "none";
+        } else {
+          marketingDiv.style.display = "";
+        }
+      }
 
       // Додаємо анімацію при введенні
       if (query.length > 0) {
@@ -1529,6 +1636,10 @@ document.addEventListener("DOMContentLoaded", () => {
       if (e.key === "Escape") {
         searchInput.value = "";
         searchBar.classList.remove("searching");
+        // Показуємо marketing-div при очищенні пошуку
+        if (marketingDiv) {
+          marketingDiv.style.display = "";
+        }
         fetchAndRenderAllMenu("");
       }
     });
@@ -1617,6 +1728,102 @@ document.addEventListener("DOMContentLoaded", () => {
 
         // Закриваємо сайдбар
         closeMobileSidebar();
+
+        // Спеціальна обробка для "Основні страви" - скролимо до marketing-div
+        if (categoryName === "Основні страви") {
+          const marketingDiv = document.getElementById("marketing-div");
+          const menuContentWrapper = document.querySelector(
+            ".menu-content-wrapper"
+          );
+
+          if (marketingDiv && menuContentWrapper) {
+            // Встановлюємо флаги
+            menuContentWrapper.dataset.selectedCategory = categoryName;
+            menuContentWrapper.dataset.programmaticScroll = "true";
+
+            // Підсвічуємо вибраний пункт
+            const allListItems = document.querySelectorAll(".category-list li");
+            allListItems.forEach((li) => {
+              if (li.textContent.trim() === categoryName) {
+                allListItems.forEach((l) => l.classList.remove("highlight"));
+                li.classList.add("highlight");
+              }
+            });
+
+            // Визначаємо основну категорію і відкриваємо її
+            const mainCategoryNavs = document.querySelectorAll(".category-nav");
+            mainCategoryNavs.forEach((mainNav) => {
+              const subcategories =
+                mainNav.querySelectorAll(".category-list li");
+              subcategories.forEach((li) => {
+                if (li.textContent.trim() === categoryName) {
+                  mainCategoryNavs.forEach((n) => n.classList.remove("active"));
+                  mainNav.classList.add("active");
+                }
+              });
+            });
+
+            // Скролимо до marketing-div
+            const offsetTop = marketingDiv.offsetTop - 120;
+            const currentScrollTop = menuContentWrapper.scrollTop;
+            const scrollDistance = Math.abs(offsetTop - currentScrollTop);
+            const estimatedScrollTime = Math.min(
+              Math.max(scrollDistance * 1.2, 2000),
+              6000
+            );
+
+            if (window.programmaticScrollTo) {
+              window.programmaticScrollTo(offsetTop, { behavior: "smooth" });
+              setTimeout(() => {
+                if (
+                  menuContentWrapper.dataset.selectedCategory === categoryName
+                ) {
+                  menuContentWrapper.removeAttribute(
+                    "data-programmatic-scroll"
+                  );
+                  const clearDelay = scrollDistance > 2000 ? 1000 : 600;
+                  setTimeout(() => {
+                    if (
+                      menuContentWrapper.dataset.selectedCategory ===
+                      categoryName
+                    ) {
+                      menuContentWrapper.removeAttribute(
+                        "data-selected-category"
+                      );
+                    }
+                  }, clearDelay);
+                }
+              }, estimatedScrollTime + 400);
+            } else {
+              menuContentWrapper.scrollTo({
+                top: offsetTop,
+                behavior: "smooth",
+              });
+              setTimeout(() => {
+                menuContentWrapper.removeAttribute("data-programmatic-scroll");
+                const clearDelay = scrollDistance > 2000 ? 1000 : 600;
+                setTimeout(() => {
+                  if (
+                    menuContentWrapper.dataset.selectedCategory === categoryName
+                  ) {
+                    menuContentWrapper.removeAttribute(
+                      "data-selected-category"
+                    );
+                  }
+                }, clearDelay);
+              }, estimatedScrollTime);
+            }
+
+            // Оновлюємо підсвітку в мобільному сайдбарі
+            mobileCategoryLists.forEach((l) => {
+              l.querySelectorAll("li").forEach((li) =>
+                li.classList.remove("highlight")
+              );
+            });
+            item.classList.add("highlight");
+          }
+          return;
+        }
 
         // Знаходимо відповідну секцію
         const categoryId = `category-${categoryName
@@ -1722,9 +1929,23 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // Пошук в мобільному сайдбарі
+  const mobileSidebarSearchBtn = document.getElementById(
+    "mobile-sidebar-search-btn"
+  );
+
   if (mobileSidebarSearchInput) {
-    mobileSidebarSearchInput.addEventListener("input", (e) => {
-      const query = e.target.value.trim();
+    const marketingDiv = document.getElementById("marketing-div");
+
+    // Функція для виконання пошуку
+    const performSearch = (query) => {
+      // Показуємо/ховаємо marketing-div залежно від наявності пошукового запиту
+      if (marketingDiv) {
+        if (query.length > 0) {
+          marketingDiv.style.display = "none";
+        } else {
+          marketingDiv.style.display = "";
+        }
+      }
 
       // Синхронізуємо з основним полем пошуку
       const mainSearchInput = document.getElementById("menu-search-input");
@@ -1740,9 +1961,14 @@ document.addEventListener("DOMContentLoaded", () => {
         // Виконуємо пошук
         fetchAndRenderAllMenu(query);
       }
+    };
+
+    mobileSidebarSearchInput.addEventListener("input", (e) => {
+      const query = e.target.value.trim();
+      performSearch(query);
     });
 
-    // Очищення пошуку при натисканні Escape
+    // Очищення пошуку при натисканні Escape та виконання пошуку при Enter
     mobileSidebarSearchInput.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         mobileSidebarSearchInput.value = "";
@@ -1751,8 +1977,59 @@ document.addEventListener("DOMContentLoaded", () => {
           mainSearchInput.value = "";
           const searchBar = document.querySelector(".search-bar");
           searchBar?.classList.remove("searching");
+          // Показуємо marketing-div при очищенні пошуку
+          if (marketingDiv) {
+            marketingDiv.style.display = "";
+          }
           fetchAndRenderAllMenu("");
         }
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        // Виконуємо пошук та закриваємо сайдбар
+        if (mobileSidebarSearchBtn) {
+          mobileSidebarSearchBtn.click();
+        }
+      }
+    });
+  }
+
+  // Обробник кнопки відправки пошуку
+  if (mobileSidebarSearchBtn && mobileSidebarSearchInput) {
+    mobileSidebarSearchBtn.addEventListener("click", () => {
+      const query = mobileSidebarSearchInput.value.trim();
+
+      // Виконуємо пошук
+      const marketingDiv = document.getElementById("marketing-div");
+      if (marketingDiv) {
+        if (query.length > 0) {
+          marketingDiv.style.display = "none";
+        } else {
+          marketingDiv.style.display = "";
+        }
+      }
+
+      // Синхронізуємо з основним полем пошуку
+      const mainSearchInput = document.getElementById("menu-search-input");
+      if (mainSearchInput) {
+        mainSearchInput.value = query;
+        const searchBar = document.querySelector(".search-bar");
+        if (query.length > 0) {
+          searchBar?.classList.add("searching");
+        } else {
+          searchBar?.classList.remove("searching");
+        }
+        fetchAndRenderAllMenu(query);
+      }
+
+      // Закриваємо сайдбар після пошуку
+      closeMobileSidebar();
+    });
+
+    // Також виконуємо пошук при натисканні Enter в полі вводу
+    mobileSidebarSearchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        mobileSidebarSearchBtn.click();
       }
     });
   }
