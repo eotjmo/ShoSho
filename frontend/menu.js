@@ -298,7 +298,12 @@ function initScrollSpy() {
 
     const scrollTop = menuContentWrapper.scrollTop;
     const viewportHeight = menuContentWrapper.clientHeight;
-    const triggerPoint = scrollTop - 250; // Точка спрацьовування - 250px вище viewport (щоб не спрацьовував під час програмного скролу)
+    // Збільшуємо offset для triggerPoint, щоб перевіряти секції ближче до центру viewport
+    // Це запобігає ранньому спрацюванню під час скролу
+    // Для мобільних пристроїв використовуємо більший offset (40% замість 30%)
+    const isMobile = window.innerWidth <= 768;
+    const triggerOffset = isMobile ? 0.4 : 0.3;
+    const triggerPoint = scrollTop + viewportHeight * triggerOffset;
 
     let currentCategory = null;
 
@@ -440,16 +445,20 @@ function initScrollSpy() {
       behavior: options.behavior || "smooth",
     });
 
+    const currentScrollTop = menuContentWrapper.scrollTop;
+    const scrollDistance = Math.abs(target - currentScrollTop);
+
     // Визначаємо час завершення скролу на основі відстані
-    // Для smooth скроллу: приблизно 1-1.5ms на 1px, мінімум 2000ms, максимум 6000ms
+    // Для smooth скроллу: приблизно 1.5ms на 1px, мінімум 2000ms, максимум 8000ms
     let scrollDuration = 2000;
     if (options.behavior === "smooth" || !options.behavior) {
-      const currentScrollTop = menuContentWrapper.scrollTop;
-      const scrollDistance = Math.abs(target - currentScrollTop);
-      scrollDuration = Math.min(Math.max(scrollDistance * 1.2, 2000), 6000);
+      scrollDuration = Math.min(Math.max(scrollDistance * 1.5, 2000), 8000);
     } else {
       scrollDuration = 100;
     }
+
+    // Визначаємо затримку для визначення завершення скролу (більше для великих скроллів)
+    const scrollEndDelay = Math.min(Math.max(scrollDistance * 0.01, 300), 1000);
 
     // Додаємо обробник scrollend для точного визначення завершення скролу
     let scrollEndTimeout;
@@ -459,15 +468,25 @@ function initScrollSpy() {
       scrollEndTimeout = setTimeout(() => {
         if (!isScrollEnded) {
           isScrollEnded = true;
+          const hadSelectedCategory =
+            menuContentWrapper.dataset.selectedCategory;
           menuContentWrapper.removeAttribute("data-programmatic-scroll");
-          // Викликаємо updateActiveCategory після завершення скролу
-          // Але тільки якщо не встановлено selectedCategory (користувач вручну вибрав категорію)
-          if (!menuContentWrapper.dataset.selectedCategory) {
+          if (hadSelectedCategory) {
+            // Для великих скроллів збільшуємо час блокування scroll spy
+            const unblockDelay = Math.min(
+              Math.max(scrollDistance * 0.002, 1000),
+              2000
+            );
+            setTimeout(() => {
+              menuContentWrapper.removeAttribute("data-selected-category");
+            }, unblockDelay);
+          }
+          if (!hadSelectedCategory) {
             setTimeout(updateActiveCategory, 200);
           }
           menuContentWrapper.removeEventListener("scroll", handleScrollEnd);
         }
-      }, 200);
+      }, scrollEndDelay);
     };
 
     menuContentWrapper.addEventListener("scroll", handleScrollEnd);
@@ -476,11 +495,20 @@ function initScrollSpy() {
     setTimeout(() => {
       if (!isScrollEnded) {
         isScrollEnded = true;
+        const hadSelectedCategory = menuContentWrapper.dataset.selectedCategory;
         menuContentWrapper.removeAttribute("data-programmatic-scroll");
         menuContentWrapper.removeEventListener("scroll", handleScrollEnd);
-        // Викликаємо updateActiveCategory після завершення скролу
-        // Але тільки якщо не встановлено selectedCategory (користувач вручну вибрав категорію)
-        if (!menuContentWrapper.dataset.selectedCategory) {
+        if (hadSelectedCategory) {
+          // Для великих скроллів збільшуємо час блокування scroll spy
+          const unblockDelay = Math.min(
+            Math.max(scrollDistance * 0.002, 1000),
+            2000
+          );
+          setTimeout(() => {
+            menuContentWrapper.removeAttribute("data-selected-category");
+          }, unblockDelay);
+        }
+        if (!hadSelectedCategory) {
           setTimeout(updateActiveCategory, 200);
         }
       }
@@ -492,16 +520,41 @@ function initScrollSpy() {
 
   // Додаємо обробник скролу з throttling для продуктивності
   let scrollTimeout;
+  let lastScrollTop = menuContentWrapper.scrollTop;
+  let scrollVelocity = 0;
+  const isMobileDevice = window.innerWidth <= 768;
+
   menuContentWrapper.addEventListener("scroll", () => {
     // Якщо відбувається програмний скрол, не викликаємо updateActiveCategory
     if (menuContentWrapper.dataset.programmaticScroll === "true") {
       return;
     }
 
+    // Перевіряємо швидкість скролу - якщо скрол швидкий, не оновлюємо категорію
+    const currentScrollTop = menuContentWrapper.scrollTop;
+    scrollVelocity = Math.abs(currentScrollTop - lastScrollTop);
+    lastScrollTop = currentScrollTop;
+
     if (scrollTimeout) {
       clearTimeout(scrollTimeout);
     }
-    scrollTimeout = setTimeout(updateActiveCategory, 100);
+
+    // Для мобільних пристроїв використовуємо більші затримки та менший поріг швидкості
+    const velocityThreshold = isMobileDevice ? 30 : 50;
+    const baseDelay = isMobileDevice ? 300 : 200;
+    const fastScrollDelay = isMobileDevice ? 600 : 500;
+    const delay =
+      scrollVelocity > velocityThreshold ? fastScrollDelay : baseDelay;
+
+    scrollTimeout = setTimeout(() => {
+      // Перевіряємо, чи скрол дійсно зупинився
+      // Для мобільних пристроїв використовуємо більший поріг стабільності
+      const stabilityThreshold = isMobileDevice ? 10 : 5;
+      const finalScrollTop = menuContentWrapper.scrollTop;
+      if (Math.abs(finalScrollTop - lastScrollTop) < stabilityThreshold) {
+        updateActiveCategory();
+      }
+    }, delay);
   });
 
   // Викликаємо одразу для початкової установки
@@ -993,11 +1046,33 @@ document.addEventListener("DOMContentLoaded", () => {
             ".menu-content-wrapper"
           );
           if (menuContentWrapper) {
-            const offsetTop = categorySection.offsetTop - 120; // 120px відступ зверху для повного відображення першого товару
-            menuContentWrapper.scrollTo({
-              top: offsetTop,
-              behavior: "smooth",
-            });
+            // Встановлюємо прапорець, щоб scroll spy не переключав категорію під час скролу
+            menuContentWrapper.dataset.selectedCategory = categoryName;
+            menuContentWrapper.dataset.programmaticScroll = "true";
+
+            const offsetTop = categorySection.offsetTop - 120;
+            const currentScrollTop = menuContentWrapper.scrollTop;
+            const scrollDistance = Math.abs(offsetTop - currentScrollTop);
+
+            // Використовуємо programmaticScrollTo для правильного управління флагами
+            if (window.programmaticScrollTo) {
+              window.programmaticScrollTo(offsetTop, { behavior: "smooth" });
+            } else {
+              menuContentWrapper.scrollTo({
+                top: offsetTop,
+                behavior: "smooth",
+              });
+              // Якщо programmaticScrollTo недоступна, знімаємо прапорець через час
+              // Для великих скроллів збільшуємо час блокування
+              const unblockDelay = Math.min(
+                Math.max(scrollDistance * 0.002, 2000),
+                4000
+              );
+              setTimeout(() => {
+                menuContentWrapper.removeAttribute("data-programmatic-scroll");
+                menuContentWrapper.removeAttribute("data-selected-category");
+              }, unblockDelay);
+            }
 
             // Підсвічуємо першу підкатегорію
             allListItems.forEach((li) => li.classList.remove("highlight"));

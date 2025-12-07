@@ -1,14 +1,14 @@
 html,
 body {
   height: 100%;
-  overflow-x: hidden; /* Убираем горизонтальный скролл */
-  overflow-y: auto; /* Разрешаем вертикальный скролл */
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
     Arial, sans-serif;
-  background-color: #ffffff; /* Жовтий фон, як на картинці */
+  background-color: #ffffff;
   margin: 0;
   padding: 0;
   color: #333;
@@ -28,38 +28,34 @@ body {
   width: 100%;
   height: 100%;
   background-color: #ffffff;
-  z-index: 9999; /* Щоб був поверх усього */
+  z-index: 9999;
   display: flex;
   justify-content: center;
   align-items: center;
   transition: opacity 0.5s ease, visibility 0.5s ease;
 }
 
-/* Коли ми додамо цей клас JS-ом, прелоадер зникне */
 #preloader.hide {
   opacity: 0;
   visibility: hidden;
 }
 
-/* Контейнер для центрування */
 .loader-content {
   text-align: center;
   font-family: sans-serif;
   color: #000000;
 }
 
-/* Сама анімація (спіннер) */
 .spinner {
   width: 50px;
   height: 50px;
-  border: 5px solid #f3f3f3; /* Світло-сірий */
-  border-top: 5px solid #000000; /* Ваш акцентний колір (червоний/помаранчевий) */
+  border: 5px solid #f3f3f3;
+  border-top: 5px solid #000000;
   border-radius: 50%;
   animation: spin 1s linear infinite;
-  margin: 0 auto 15px auto; /* Відступ знизу до тексту */
+  margin: 0 auto 15px auto;
 }
 
-/* Анімація обертання */
 @keyframes spin {
   0% {
     transform: rotate(0deg);
@@ -69,11 +65,10 @@ body {
   }
 }
 
-/* 1. Верхній банер */
 .banner {
   height: 250px;
   min-height: 200px;
-  background-image: url("images/main-background-3.jpg"); /* Я взяв банер з вашого скріншоту */
+  background-image: url("images/main-background-3.jpg");
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -98,19 +93,17 @@ body {
   margin-left: 5px;
 }
 
-/* 2. Основний контейнер */
 .container {
-  max-width: 1200px; /* Увеличено для меню */
-  width: 100%; /* Фиксированная ширина */
-  margin: 0 auto; /* Центрування */
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
   padding: 0 20px;
-  min-height: 100vh; /* Мінімальна висота для правильной работы flex */
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
-  box-sizing: border-box; /* Учитываем padding в ширине */
+  box-sizing: border-box;
 }
 
-/* 3. Універсальний стиль "Картки" */
 .card {
   background-color: #ffffff;
   border-radius: 32px;
@@ -123,9 +116,8 @@ body {
 /* 4. Верхня картка з інформацією */
 .restaurant-info {
   text-align: center;
-  /* Головний трюк: "наїзд" на банер */
   margin-top: -80px;
-  position: relative; /* Щоб картка була над банером */
+  position: relative;
   z-index: 10;
 }
 
@@ -156,18 +148,16 @@ body {
   word-wrap: break-word;
 }
 
-/* 5. Контейнер для двох колонок */
 .content-columns {
-  display: flex; /* Вмикаємо Flexbox */
-  gap: 20px; /* Відстань між колонками */
+  display: flex;
+  gap: 20px;
   margin-top: 20px;
   width: 100%;
   box-sizing: border-box;
 }
 
-/* 6. Ліва колонка (Меню) */
 .menu-sections {
-  flex: 1; /* Займе 1 частину доступного місця */
+  flex: 1;
 }
 
 .menu-sections h2,
@@ -185,9 +175,7 @@ body {
 }
 
 .menu-sections li {
-  /* Прибираємо нижнє підкреслення, воно не потрібне */
   border-bottom: none;
-  /* Додаємо відступ між кнопками */
   margin-bottom: 12px;
 }
 
@@ -200,15 +188,14 @@ body {
   justify-content: space-between;
   align-items: center;
 
-  /* А ось нові стилі, що створюють "кнопку" */
   text-decoration: none;
   color: #000;
   font-weight: 500;
   font-size: 1.1em;
 
-  background-color: #ffffff; /* 1. Робимо фон білим */
-  padding: 18px 20px; /* 2. Додаємо внутрішні відступи */
-  border-radius: 16px; /* 3. Сильно закругляємо кути */
+  background-color: #ffffff;
+  padding: 18px 20px;
+  border-radius: 16px;
 
   /* 4. Додаємо ледь помітну обводку (як на фото) */
   border: 1px solid #f0f0f0;
@@ -224,13 +211,11 @@ body {
 }
 
 .menu-link:hover {
-  color: #ffbf00; /* Колір для hover (можна обрати інший) */
-  /* Злегка збільшуємо кнопку при наведенні */
+  color: #ffbf00;
   transform: scale(1.02);
   box-shadow: 0 6px 1px rgba(255, 157, 0, 0.05);
 }
 
-/* Покращення для touch пристроїв */
 @media (hover: none) and (pointer: coarse) {
   .menu-link:active {
     transform: scale(0.98);
@@ -242,15 +227,13 @@ body {
   color: #ccc;
 }
 
-/* 7. Права колонка (Про заклад) */
 .about-section {
-  flex: 1; /* Займе 1 частину доступного місця */
+  flex: 1;
 }
 
 .kitchen-hours {
   font-size: 0.5em;
   color: #bdbdbd;
-  /* background-color: #f9f9f9; */
   padding: 8px 0px;
   border-radius: 8px;
   display: inline-block;
@@ -278,11 +261,9 @@ body {
   padding-top: 5px;
 }
 .info-block .about-icon {
-  width: 25px; /* 1. Задаємо чітку ширину іконки */
-  height: 25px; /* 2. Задаємо чітку висоту іконки */
-  object-fit: contain; /* 3. Щоб картинка не розтягувалась */
-
-  /* 4. Зберігаємо відступ зверху для вирівнювання з текстом */
+  width: 25px;
+  height: 25px;
+  object-fit: contain;
   padding-top: 8px;
 }
 
@@ -300,9 +281,8 @@ body {
 }
 
 .footer {
-  /* Задаємо висоту, щоб він фізично був на сторінці */
   height: 100px;
-  margin-top: 20px; /* Відступ від карток зверху */
+  margin-top: 20px;
   flex-shrink: 0;
 }
 
@@ -420,13 +400,13 @@ body {
   }
 
   .content-columns {
-    flex-direction: column; /* Ставимо колонки одна під одною */
+    flex-direction: column;
     gap: 20px;
     margin-top: 16px;
   }
 
   .restaurant-info {
-    margin-top: -60px; /* Зменшуємо "наїзд" */
+    margin-top: -60px;
     padding: 20px;
     border-radius: 28px;
   }
@@ -472,8 +452,8 @@ body {
 
   .menu-link {
     font-size: 1em;
-    padding: 16px 18px; /* трохи вищі та ширші кнопки */
-    margin-bottom: 12px; /* більший відступ між кнопками */
+    padding: 16px 18px;
+    margin-bottom: 12px;
     min-height: 52px;
   }
 
@@ -662,7 +642,6 @@ body {
   }
 }
 
-/* Кнопка "Назад" на сторінці меню */
 .back-button {
   display: inline-block;
   margin-top: 20px;
@@ -703,20 +682,17 @@ body {
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 0 32px; /* невеликий відступ: зліва для logo-link, справа для bookmarks-btn */
+  padding: 0 32px;
   box-sizing: border-box;
 }
 
-/* На ПК додаємо logo-link зверху сайдбару */
 @media (min-width: 1024px) {
-  /* Оновлюємо grid для правильного розташування */
   .menu-page-layout {
     grid-template-columns: 300px 1fr;
     grid-template-rows: auto 1fr;
-    gap: 0 30px; /* Горизонтальний gap залишаємо */
+    gap: 0 30px;
   }
 
-  /* Переміщуємо header всередину сайдбару через CSS */
   .menu-header {
     grid-column: 1;
     grid-row: 1;
@@ -742,15 +718,13 @@ body {
     grid-row: 1 / span 2;
   }
 
-  /* Збільшуємо фото в картках на ПК */
   .item-image-wrapper {
     width: 220px;
     height: 220px;
   }
 
-  /* На ПК: item-image справа від всього item-content */
   .menu-item-card {
-    flex-direction: row; /* Горизонтальне розташування */
+    flex-direction: row;
     justify-content: space-between;
   }
 
@@ -818,7 +792,6 @@ body {
   }
 }
 
-/* Правая часть header */
 .header-right {
   display: flex;
   align-items: center;
@@ -862,7 +835,6 @@ body {
   transition: all 1s;
 }
 
-/* Стиль когда есть закладки */
 .bookmarks-btn.has-items {
   background: #ffd500;
   border-color: #ffd500;
@@ -907,7 +879,6 @@ body {
   display: block; /* Щоб адреса була під назвою */
 }
 
-/* Приховуємо адресу на мобільних пристроях */
 @media (max-width: 767px) {
   .header-address {
     display: flex;
@@ -918,7 +889,6 @@ body {
     padding: 0 16px;
   }
 
-  /* На мобільних header залишається на своєму місці */
   .menu-header {
     position: relative;
     grid-column: auto;
@@ -961,8 +931,6 @@ body {
   }
 }
 
-/* 2. Макет сторінки меню - УДАЛЕНО (используется grid версия ниже) */
-
 .search-bar {
   position: relative;
   margin-bottom: 12px;
@@ -981,11 +949,11 @@ body {
 }
 .search-bar input {
   width: 100%;
-  padding: 10px 14px 10px 40px; /* трохи компактніше за category-title-main */
-  border-radius: 8px; /* пропорційно менший радіус */
+  padding: 10px 14px 10px 40px;
+  border-radius: 8px;
   border: 2px solid #f0f0f0;
   background: #ffffff;
-  font-size: 15px; /* трохи менше за category-title-main */
+  font-size: 15px;
   box-sizing: border-box;
   transition: all 0.3s ease-in-out;
   cursor: pointer;
@@ -1011,10 +979,6 @@ body {
   border-color: #ffc800;
   background: #fffef0;
 }
-
-/* .search-bar input.focused {
-  transform: scale(1.02);
-} */
 
 @keyframes searchPulse {
   0%,
@@ -1197,13 +1161,11 @@ body {
   color: #000;
 }
 
-/* --- СТИЛИ СПИСКА (ВЫПАДАШКА) --- */
 .category-list {
   list-style: none;
   padding: 1px 40px; /* Отступ списка от края */
   margin: 0;
 
-  /* Механизм скрытия/показа */
   max-height: 0;
   overflow: hidden;
   opacity: 0;
@@ -1216,7 +1178,6 @@ body {
   margin-top: 10px;
 }
 
-/* Пункты меню */
 .category-list li {
   font-size: 16px;
   margin-bottom: 13px;
@@ -1228,7 +1189,6 @@ body {
 .category-list li:hover {
   opacity: 0.7;
   color: #ffb700;
-  /* font-weight: bold; */
 }
 
 .category-list li.highlight {
@@ -1237,7 +1197,7 @@ body {
 }
 
 .menu-content {
-  flex: 3; /* Займе ~70% */
+  flex: 3;
 }
 
 .menu-category-section h2 {
@@ -1261,7 +1221,7 @@ body {
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
 }
 .dish-info {
-  flex: 1; /* Текстовий блок займає весь доступний простір */
+  flex: 1;
 }
 .dish-info h3 {
   margin: 0 0 10px 0;
@@ -1391,7 +1351,6 @@ body {
   background: #555;
 }
 
-/* Контейнер для правой части (реклама + товары) */
 .menu-content-wrapper {
   grid-column: 2;
   grid-row: 1;
@@ -1999,9 +1958,8 @@ body {
   margin-left: -20px;
 }
 
-/* Список товаров встает под баннером */
 #menu-content-list {
-  flex: 1; /* Занимает оставшееся пространство */
+  flex: 1;
   width: 100%;
   min-height: 0; /* Важно для flex */
   /* Убираем overflow, скролл будет на уровне menu-content-wrapper */
@@ -2032,7 +1990,6 @@ body {
   top: 0;
   background: #fff;
   z-index: 10;
-  /* box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05); */
 }
 
 /* Стили слайдера */
@@ -2043,7 +2000,6 @@ body {
   height: 300px;
   overflow: hidden;
   border-radius: 16px;
-  /* box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1); */
   background: transparent;
 }
 
@@ -2431,7 +2387,6 @@ body {
   box-shadow: 0 0 15px rgba(255, 213, 0, 0.8);
 }
 
-/* Кнопка закрытия */
 .marketing-modal .modal-close-btn {
   position: absolute;
   top: 20px;
@@ -2850,7 +2805,6 @@ body {
   border: none;
 }
 
-/* Анімація появи картки при пошуку */
 .menu-item-card.search-appear {
   animation: menuSearchAppear 0.4s ease forwards;
   transform-origin: top left;
