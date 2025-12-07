@@ -221,7 +221,7 @@ function renderBookmarksList() {
         renderBookmarksList(); // Обновляем список
         updateBookmarksCounter(); // Обновляем счетчик в header
 
-        // Обновляем кнопки закладок на карточках (ПК версія)
+        // Обновляем кнопки закладок на карточках
         const cardBookmarkBtn = document.querySelector(
           `.item-bookmark-btn[data-item-id="${item._id}"]`
         );
@@ -229,7 +229,7 @@ function renderBookmarksList() {
           cardBookmarkBtn.classList.remove("active");
         }
 
-        // Обновляем кнопки закладок на карточках (мобільна версія)
+        // Обновляем мобільну кнопку закладок на карточках
         const cardBookmarkBtnMobile = document.querySelector(
           `.item-bookmark-btn-mobile[data-item-id="${item._id}"]`
         );
@@ -525,6 +525,13 @@ document.addEventListener("DOMContentLoaded", function () {
         if (cardBookmarkBtn) {
           cardBookmarkBtn.classList.remove("active");
         }
+        // Обновляем мобільну кнопку на карточке
+        const cardBookmarkBtnMobile = document.querySelector(
+          `.item-bookmark-btn-mobile[data-item-id="${itemId}"]`
+        );
+        if (cardBookmarkBtnMobile) {
+          cardBookmarkBtnMobile.classList.remove("active");
+        }
       } else {
         // Добавляем в закладки - нужно получить данные товара из localStorage или из текущего списка
         // Для этого сохраним данные товара при открытии модального окна
@@ -537,6 +544,13 @@ document.addEventListener("DOMContentLoaded", function () {
         );
         if (cardBookmarkBtn) {
           cardBookmarkBtn.classList.add("active");
+        }
+        // Обновляем мобільну кнопку на карточке
+        const cardBookmarkBtnMobile = document.querySelector(
+          `.item-bookmark-btn-mobile[data-item-id="${itemId}"]`
+        );
+        if (cardBookmarkBtnMobile) {
+          cardBookmarkBtnMobile.classList.add("active");
         }
       }
     });
