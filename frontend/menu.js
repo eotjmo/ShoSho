@@ -221,12 +221,20 @@ function renderBookmarksList() {
         renderBookmarksList(); // Обновляем список
         updateBookmarksCounter(); // Обновляем счетчик в header
 
-        // Обновляем кнопки закладок на карточках
+        // Обновляем кнопки закладок на карточках (ПК версія)
         const cardBookmarkBtn = document.querySelector(
           `.item-bookmark-btn[data-item-id="${item._id}"]`
         );
         if (cardBookmarkBtn) {
           cardBookmarkBtn.classList.remove("active");
+        }
+
+        // Обновляем кнопки закладок на карточках (мобільна версія)
+        const cardBookmarkBtnMobile = document.querySelector(
+          `.item-bookmark-btn-mobile[data-item-id="${item._id}"]`
+        );
+        if (cardBookmarkBtnMobile) {
+          cardBookmarkBtnMobile.classList.remove("active");
         }
 
         // Обновляем кнопку в модальном окне товара, если оно открыто
