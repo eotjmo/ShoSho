@@ -684,15 +684,16 @@ async function fetchAndRenderAllMenu(searchQuery = "") {
     // Очищаємо контейнер
     menuContainer.innerHTML = "";
 
-    // Если товаров нет
+    // Если товаров нет (тільки при пошуку)
     if (filteredItems.length === 0) {
       const emptyMsg = document.createElement("div");
       emptyMsg.className = "no-results-message";
       emptyMsg.innerHTML = `
         <i class="fas fa-search"></i>
-        <p>Товар не знайдено<br>Спробуйте перевірити правильність написання.</p>
+        <p><strong>Товар не знайдено</strong><br>Спробуйте перевірити правильність написання або використайте інші ключові слова.</p>
       `;
       menuContainer.appendChild(emptyMsg);
+      // Не ініціалізуємо scroll spy при пошуку
       return;
     }
 
@@ -1082,7 +1083,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const menuContentWrapper = document.querySelector(
         ".menu-content-wrapper"
       );
-      
+
       // Встановлюємо флаги ОДРАЗУ синхронно, щоб заблокувати scroll spy
       // Це має бути зроблено ДО будь-яких інших операцій
       if (menuContentWrapper) {
@@ -1101,7 +1102,6 @@ document.addEventListener("DOMContentLoaded", () => {
       const categorySection = document.getElementById(categoryId);
 
       if (categorySection) {
-
         // Визначаємо основну категорію для цієї підкатегорії і відкриваємо її
         const mainCategoryNavs = document.querySelectorAll(".category-nav");
         mainCategoryNavs.forEach((nav) => {
@@ -1122,24 +1122,33 @@ document.addEventListener("DOMContentLoaded", () => {
           const currentScrollTop = menuContentWrapper.scrollTop;
           const offsetTop = categorySection.offsetTop - 120; // 120px відступ зверху
           const scrollDistance = Math.abs(offsetTop - currentScrollTop);
-          
+
           // Обчислюємо час скроллу на основі відстані
           // Для smooth скроллу: приблизно 1-1.5ms на 1px, мінімум 2000ms, максимум 6000ms для дуже довгих скроллів
-          const estimatedScrollTime = Math.min(Math.max(scrollDistance * 1.2, 2000), 6000);
-          
+          const estimatedScrollTime = Math.min(
+            Math.max(scrollDistance * 1.2, 2000),
+            6000
+          );
+
           if (window.programmaticScrollTo) {
             window.programmaticScrollTo(offsetTop, { behavior: "smooth" });
             // Після завершення скролу очищаємо флаги
             // Використовуємо обчислений час + додатковий буфер для гарантії завершення скролу
             setTimeout(() => {
-              if (menuContentWrapper.dataset.selectedCategory === categoryName) {
+              if (
+                menuContentWrapper.dataset.selectedCategory === categoryName
+              ) {
                 menuContentWrapper.removeAttribute("data-programmatic-scroll");
                 // Даємо час scroll spy оновитися з правильною категорією, потім очищаємо прапорець
                 // Для довгих скроллів даємо більше часу
                 const clearDelay = scrollDistance > 2000 ? 1000 : 600;
                 setTimeout(() => {
-                  if (menuContentWrapper.dataset.selectedCategory === categoryName) {
-                    menuContentWrapper.removeAttribute("data-selected-category");
+                  if (
+                    menuContentWrapper.dataset.selectedCategory === categoryName
+                  ) {
+                    menuContentWrapper.removeAttribute(
+                      "data-selected-category"
+                    );
                   }
                 }, clearDelay);
               }
@@ -1155,7 +1164,9 @@ document.addEventListener("DOMContentLoaded", () => {
               // Зберігаємо вибрану категорію ще трохи, щоб scroll spy не перезаписав
               const clearDelay = scrollDistance > 2000 ? 1000 : 600;
               setTimeout(() => {
-                if (menuContentWrapper.dataset.selectedCategory === categoryName) {
+                if (
+                  menuContentWrapper.dataset.selectedCategory === categoryName
+                ) {
                   menuContentWrapper.removeAttribute("data-selected-category");
                 }
               }, clearDelay);
@@ -1530,10 +1541,16 @@ document.addEventListener("DOMContentLoaded", () => {
   const mobileSidebar = document.getElementById("mobile-sidebar");
   const mobileSidebarToggle = document.getElementById("mobile-sidebar-toggle");
   const mobileSidebarClose = document.getElementById("mobile-sidebar-close");
-  const mobileSidebarOverlay = mobileSidebar?.querySelector(".mobile-sidebar-overlay");
+  const mobileSidebarOverlay = mobileSidebar?.querySelector(
+    ".mobile-sidebar-overlay"
+  );
   const mobileCategoryNavs = document.querySelectorAll(".mobile-category-nav");
-  const mobileCategoryLists = document.querySelectorAll(".mobile-category-list");
-  const mobileSidebarSearchInput = document.getElementById("mobile-sidebar-search-input");
+  const mobileCategoryLists = document.querySelectorAll(
+    ".mobile-category-list"
+  );
+  const mobileSidebarSearchInput = document.getElementById(
+    "mobile-sidebar-search-input"
+  );
 
   // Функція відкриття сайдбара
   function openMobileSidebar() {
@@ -1597,7 +1614,7 @@ document.addEventListener("DOMContentLoaded", () => {
     items.forEach((item) => {
       item.addEventListener("click", () => {
         const categoryName = item.textContent.trim();
-        
+
         // Закриваємо сайдбар
         closeMobileSidebar();
 
@@ -1612,7 +1629,7 @@ document.addEventListener("DOMContentLoaded", () => {
           const menuContentWrapper = document.querySelector(
             ".menu-content-wrapper"
           );
-          
+
           if (menuContentWrapper) {
             menuContentWrapper.dataset.selectedCategory = categoryName;
             menuContentWrapper.dataset.programmaticScroll = "true";
@@ -1644,17 +1661,29 @@ document.addEventListener("DOMContentLoaded", () => {
             const currentScrollTop = menuContentWrapper.scrollTop;
             const offsetTop = categorySection.offsetTop - 120;
             const scrollDistance = Math.abs(offsetTop - currentScrollTop);
-            const estimatedScrollTime = Math.min(Math.max(scrollDistance * 1.2, 2000), 6000);
+            const estimatedScrollTime = Math.min(
+              Math.max(scrollDistance * 1.2, 2000),
+              6000
+            );
 
             if (window.programmaticScrollTo) {
               window.programmaticScrollTo(offsetTop, { behavior: "smooth" });
               setTimeout(() => {
-                if (menuContentWrapper.dataset.selectedCategory === categoryName) {
-                  menuContentWrapper.removeAttribute("data-programmatic-scroll");
+                if (
+                  menuContentWrapper.dataset.selectedCategory === categoryName
+                ) {
+                  menuContentWrapper.removeAttribute(
+                    "data-programmatic-scroll"
+                  );
                   const clearDelay = scrollDistance > 2000 ? 1000 : 600;
                   setTimeout(() => {
-                    if (menuContentWrapper.dataset.selectedCategory === categoryName) {
-                      menuContentWrapper.removeAttribute("data-selected-category");
+                    if (
+                      menuContentWrapper.dataset.selectedCategory ===
+                      categoryName
+                    ) {
+                      menuContentWrapper.removeAttribute(
+                        "data-selected-category"
+                      );
                     }
                   }, clearDelay);
                 }
@@ -1668,8 +1697,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 menuContentWrapper.removeAttribute("data-programmatic-scroll");
                 const clearDelay = scrollDistance > 2000 ? 1000 : 600;
                 setTimeout(() => {
-                  if (menuContentWrapper.dataset.selectedCategory === categoryName) {
-                    menuContentWrapper.removeAttribute("data-selected-category");
+                  if (
+                    menuContentWrapper.dataset.selectedCategory === categoryName
+                  ) {
+                    menuContentWrapper.removeAttribute(
+                      "data-selected-category"
+                    );
                   }
                 }, clearDelay);
               }, estimatedScrollTime);
@@ -1678,7 +1711,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
           // Оновлюємо підсвітку в мобільному сайдбарі
           mobileCategoryLists.forEach((l) => {
-            l.querySelectorAll("li").forEach((li) => li.classList.remove("highlight"));
+            l.querySelectorAll("li").forEach((li) =>
+              li.classList.remove("highlight")
+            );
           });
           item.classList.add("highlight");
         }
@@ -1690,7 +1725,7 @@ document.addEventListener("DOMContentLoaded", () => {
   if (mobileSidebarSearchInput) {
     mobileSidebarSearchInput.addEventListener("input", (e) => {
       const query = e.target.value.trim();
-      
+
       // Синхронізуємо з основним полем пошуку
       const mainSearchInput = document.getElementById("menu-search-input");
       if (mainSearchInput) {
@@ -1736,7 +1771,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // Синхронізація підсвітки підкатегорій
-    const highlightedItem = document.querySelector(".category-list li.highlight");
+    const highlightedItem = document.querySelector(
+      ".category-list li.highlight"
+    );
     if (highlightedItem) {
       const categoryName = highlightedItem.textContent.trim();
       mobileCategoryLists.forEach((list) => {

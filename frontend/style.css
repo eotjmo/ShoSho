@@ -742,21 +742,6 @@ body {
     grid-row: 1 / span 2;
   }
 
-  /* Виправляємо marketing-div на ПК */
-  #marketing-div {
-    height: 350px;
-    min-height: 350px;
-    max-height: 350px;
-    /* margin-top: 10px; Додаємо відступ зверху для кращого відображення */
-    margin-bottom: 30px;
-  }
-
-  .slider-container {
-    width: 100%;
-    max-width: 1400px;
-    height: 350px;
-  }
-
   /* Збільшуємо фото в картках на ПК */
   .item-image-wrapper {
     width: 220px;
@@ -1047,23 +1032,43 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 60px 20px;
+  padding: 80px 20px;
   text-align: center;
-  animation: fadeInUp 0.5s ease-out;
+  animation: fadeInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  min-height: 400px;
 }
 
 .no-results-message i {
-  font-size: 64px;
+  font-size: 72px;
   color: #ffc800;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
   animation: iconBounce 2s ease-in-out infinite;
+  filter: drop-shadow(0 4px 8px rgba(255, 200, 0, 0.3));
 }
 
 .no-results-message p {
-  font-size: 20px;
+  font-size: 18px;
   color: #666;
   font-weight: 500;
   margin: 0;
+  line-height: 1.6;
+  animation: fadeInText 0.8s ease-out 0.2s both;
+}
+
+.no-results-message p br {
+  display: block;
+  margin: 8px 0;
+}
+
+@keyframes fadeInText {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .search-no-results {
@@ -1636,7 +1641,7 @@ body {
 }
 
 .mobile-sidebar-search input {
-  width: 100%;
+  width: 75%;
   padding: 12px 16px 12px 44px;
   border: 2px solid #f0f0f0;
   border-radius: 12px;
@@ -1714,7 +1719,7 @@ body {
 }
 
 .mobile-category-list li::before {
-  content: '';
+  content: "";
   position: absolute;
   left: 16px;
   top: 50%;
@@ -1776,6 +1781,45 @@ body {
     max-height: none;
     margin-top: 20px;
     gap: 16px;
+  }
+
+  #marketing-div {
+    padding: 0 16px;
+    margin-bottom: 20px;
+  }
+
+  .slider-container {
+    height: 200px;
+    border-radius: 12px;
+  }
+
+  .slide {
+    padding: 12px;
+  }
+
+  .slider-btn {
+    width: 36px;
+    height: 36px;
+    font-size: 14px;
+  }
+
+  .prev-btn {
+    left: 8px;
+  }
+
+  .next-btn {
+    right: 8px;
+  }
+
+  .slider-dots {
+    bottom: 12px;
+    gap: 8px;
+    padding: 6px 10px;
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
   }
 
   .mobile-menu-bar {
@@ -1851,18 +1895,6 @@ body {
     scroll-behavior: smooth;
   }
 
-  #marketing-div {
-    margin-bottom: 16px;
-    height: 180px;
-    min-height: 180px;
-    max-height: 180px;
-  }
-
-  .slider-container {
-    width: 95%;
-    height: 180px;
-  }
-
   .menu-item-card {
     padding: 16px;
   }
@@ -1919,17 +1951,17 @@ body {
   background: #555;
 }
 
-/* Баннер встает в верхнюю правую ячейку */
+/* =========================================
+   MARKETING DIV - РЕКЛАМНИЙ СЛАЙДЕР
+   ========================================= */
+
 #marketing-div {
-  flex-shrink: 0; /* Не сжимается при скролле */
-  width: 75%;
-  margin-bottom: 30px; /* Убран отступ снизу */
-  height: 200px; /* Зменшена висота для прямокутного вигляду */
-  min-height: 200px;
-  max-height: 200px;
+  width: 100%;
   display: flex;
-  justify-content: center; /* Центрируем слайдер */
+  justify-content: center;
   align-items: center;
+  margin-bottom: 30px;
+  padding: 0 20px;
 }
 
 /* Список товаров встает под баннером */
@@ -1968,21 +2000,25 @@ body {
   /* box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05); */
 }
 
-/* 2. СТИЛИ САМОГО СЛАЙДЕРА */
+/* Стили слайдера */
 .slider-container {
   position: relative;
-  width: 95%; /* Збільшена ширина слайдера */
-  max-width: 1200px; /* Збільшена максимальна ширина */
-  height: 200px; /* Зменшена висота для прямокутного вигляду */
+  width: 100%;
+  max-width: 1200px;
+  height: 300px;
   overflow: hidden;
-  border-radius: 20px; /* Скругление углов */
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  border-radius: 16px;
+  /* box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1); */
+  background: transparent;
 }
 
 .slider-wrapper {
   position: relative;
   width: 100%;
   height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .slide {
@@ -1993,6 +2029,11 @@ body {
   height: 100%;
   opacity: 0;
   transition: opacity 0.6s ease-in-out;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  box-sizing: border-box;
 }
 
 .slide.active {
@@ -2000,62 +2041,93 @@ body {
 }
 
 .slide img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 12px;
 }
 
-/* Кнопки */
+/* Кнопки навигации слайдера */
 .slider-btn {
+  display: none;
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  background: rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.9);
   border: none;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  border-radius: 60%;
   cursor: pointer;
-  z-index: 5;
-  transition: 0.3s;
+  z-index: 10;
+  transition: all 0.3s ease;
   display: flex;
   align-items: center;
   justify-content: center;
+  color: #333;
+  font-size: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
 
 .slider-btn:hover {
+  display: none;
   background: #fff;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
-}
-.prev-btn {
-  left: 15px;
-}
-.next-btn {
-  right: 15px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  transform: translateY(-50%) scale(1.1);
 }
 
-/* Точки */
+.slider-btn:active {
+  display: none;
+  transform: translateY(-50%) scale(0.95);
+}
+
+.prev-btn {
+  display: none;
+  left: 12px;
+}
+
+.next-btn {
+  display: none;
+  right: 12px;
+}
+
+/* Точки навигации слайдера */
 .slider-dots {
   position: absolute;
-  bottom: 15px;
+  bottom: 16px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
-  gap: 8px;
-  z-index: 5;
+  gap: 10px;
+  z-index: 10;
+  padding: 8px 12px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 20px;
+  backdrop-filter: blur(4px);
 }
 
 .dot {
   width: 10px;
   height: 10px;
-  background: rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.6);
   border-radius: 50%;
   cursor: pointer;
-  transition: 0.3s;
+  transition: all 0.3s ease;
+  border: 2px solid transparent;
+}
+
+.dot:hover {
+  background: rgba(255, 255, 255, 0.9);
+  transform: scale(1.2);
 }
 
 .dot.active {
-  background: #ffd700; /* Желтый активный */
+  background: #ffd500;
+  border-color: rgba(255, 255, 255, 0.8);
+  transform: scale(1.3);
+  box-shadow: 0 0 8px rgba(255, 213, 0, 0.6);
   transform: scale(1.2);
 }
 
