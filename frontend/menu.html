@@ -32,6 +32,13 @@
           </div>
         </a>
         <div class="header-right">
+          <button
+            class="mobile-sidebar-toggle"
+            id="mobile-sidebar-toggle"
+            aria-label="Відкрити меню"
+          >
+            <i class="fas fa-bars"></i>
+          </button>
           <button class="bookmarks-btn">
             <i class="fas fa-bookmark"></i>
             <span>Закладки порожні</span>
@@ -44,11 +51,83 @@
       </div>
     </header>
 
+    <!-- Мобильный сайдбар -->
+    <div id="mobile-sidebar" class="mobile-sidebar">
+      <div class="mobile-sidebar-overlay"></div>
+      <div class="mobile-sidebar-content">
+        <div class="mobile-sidebar-header">
+          <h2>Меню</h2>
+          <button
+            class="mobile-sidebar-close"
+            id="mobile-sidebar-close"
+            aria-label="Закрити"
+          >
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="mobile-sidebar-body">
+          <div class="mobile-sidebar-search">
+            <i class="fas fa-search"></i>
+            <input
+              type="text"
+              placeholder="Назва страви"
+              id="mobile-sidebar-search-input"
+            />
+          </div>
+          <div class="mobile-sidebar-categories">
+            <nav class="mobile-category-nav active" data-category-id="nav-food">
+              <div class="mobile-category-header">
+                <h3 class="mobile-category-title">Основне Меню?</h3>
+                <i class="fas fa-chevron-down mobile-category-arrow"></i>
+              </div>
+              <ul class="mobile-category-list">
+                <li>Основні страви</li>
+                <li>Перші страви</li>
+                <li>Сніданки</li>
+                <li>Вареники</li>
+                <li>Бургери</li>
+                <li>Закуски</li>
+                <li>Салати</li>
+                <li>Гарніри</li>
+                <li>Десерти</li>
+              </ul>
+            </nav>
+
+            <nav class="mobile-category-nav" data-category-id="nav-drinks">
+              <div class="mobile-category-header">
+                <h3 class="mobile-category-title">Напої?</h3>
+                <i class="fas fa-chevron-down mobile-category-arrow"></i>
+              </div>
+              <ul class="mobile-category-list">
+                <li>Кава</li>
+                <li>Чай</li>
+                <li>Лимонади</li>
+              </ul>
+            </nav>
+
+            <nav class="mobile-category-nav" data-category-id="nav-merch">
+              <div class="mobile-category-header">
+                <h3 class="mobile-category-title">Шо Шо? Мерч</h3>
+                <i class="fas fa-chevron-down mobile-category-arrow"></i>
+              </div>
+              <ul class="mobile-category-list">
+                <li>Одяг для Вас!</li>
+              </ul>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <main class="container menu-page-layout">
       <aside class="menu-sidebar">
         <div class="search-bar">
           <i class="fas fa-search"></i>
-          <input type="text" placeholder="Назва страви" />
+          <input
+            type="text"
+            placeholder="Назва страви"
+            id="menu-search-input"
+          />
         </div>
         <div class="menu-container">
           <nav class="category-nav active" id="nav-food">

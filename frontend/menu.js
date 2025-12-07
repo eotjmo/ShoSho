@@ -1500,4 +1500,260 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   }
+
+  // ============================================
+  // МОБІЛЬНИЙ САЙДБАР
+  // ============================================
+
+  const mobileSidebar = document.getElementById("mobile-sidebar");
+  const mobileSidebarToggle = document.getElementById("mobile-sidebar-toggle");
+  const mobileSidebarClose = document.getElementById("mobile-sidebar-close");
+  const mobileSidebarOverlay = mobileSidebar?.querySelector(".mobile-sidebar-overlay");
+  const mobileCategoryNavs = document.querySelectorAll(".mobile-category-nav");
+  const mobileCategoryLists = document.querySelectorAll(".mobile-category-list");
+  const mobileSidebarSearchInput = document.getElementById("mobile-sidebar-search-input");
+
+  // Функція відкриття сайдбара
+  function openMobileSidebar() {
+    if (mobileSidebar) {
+      mobileSidebar.classList.add("active");
+      document.body.style.overflow = "hidden";
+    }
+  }
+
+  // Функція закриття сайдбара
+  function closeMobileSidebar() {
+    if (mobileSidebar) {
+      mobileSidebar.classList.remove("active");
+      document.body.style.overflow = "";
+    }
+  }
+
+  // Відкриття сайдбара
+  if (mobileSidebarToggle) {
+    mobileSidebarToggle.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openMobileSidebar();
+    });
+  }
+
+  // Закриття сайдбара
+  if (mobileSidebarClose) {
+    mobileSidebarClose.addEventListener("click", (e) => {
+      e.stopPropagation();
+      closeMobileSidebar();
+    });
+  }
+
+  // Закриття по кліку на overlay
+  if (mobileSidebarOverlay) {
+    mobileSidebarOverlay.addEventListener("click", () => {
+      closeMobileSidebar();
+    });
+  }
+
+  // Закриття по Escape
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && mobileSidebar?.classList.contains("active")) {
+      closeMobileSidebar();
+    }
+  });
+
+  // Розгортання/згортання категорій
+  mobileCategoryNavs.forEach((nav) => {
+    const header = nav.querySelector(".mobile-category-header");
+    if (header) {
+      header.addEventListener("click", () => {
+        nav.classList.toggle("active");
+      });
+    }
+  });
+
+  // Клік по підкатегорії в мобільному сайдбарі
+  mobileCategoryLists.forEach((list) => {
+    const items = list.querySelectorAll("li");
+    items.forEach((item) => {
+      item.addEventListener("click", () => {
+        const categoryName = item.textContent.trim();
+        
+        // Закриваємо сайдбар
+        closeMobileSidebar();
+
+        // Знаходимо відповідну секцію
+        const categoryId = `category-${categoryName
+          .toLowerCase()
+          .replace(/\s+/g, "-")}`;
+        const categorySection = document.getElementById(categoryId);
+
+        if (categorySection) {
+          // Встановлюємо флаги для блокування scroll spy
+          const menuContentWrapper = document.querySelector(
+            ".menu-content-wrapper"
+          );
+          
+          if (menuContentWrapper) {
+            menuContentWrapper.dataset.selectedCategory = categoryName;
+            menuContentWrapper.dataset.programmaticScroll = "true";
+          }
+
+          // Підсвічуємо вибраний пункт в основному сайдбарі (якщо він видимий)
+          const allListItems = document.querySelectorAll(".category-list li");
+          allListItems.forEach((li) => {
+            if (li.textContent.trim() === categoryName) {
+              allListItems.forEach((l) => l.classList.remove("highlight"));
+              li.classList.add("highlight");
+            }
+          });
+
+          // Визначаємо основну категорію і відкриваємо її
+          const mainCategoryNavs = document.querySelectorAll(".category-nav");
+          mainCategoryNavs.forEach((mainNav) => {
+            const subcategories = mainNav.querySelectorAll(".category-list li");
+            subcategories.forEach((li) => {
+              if (li.textContent.trim() === categoryName) {
+                mainCategoryNavs.forEach((n) => n.classList.remove("active"));
+                mainNav.classList.add("active");
+              }
+            });
+          });
+
+          // Скролимо до секції
+          if (menuContentWrapper) {
+            const currentScrollTop = menuContentWrapper.scrollTop;
+            const offsetTop = categorySection.offsetTop - 120;
+            const scrollDistance = Math.abs(offsetTop - currentScrollTop);
+            const estimatedScrollTime = Math.min(Math.max(scrollDistance * 1.2, 2000), 6000);
+
+            if (window.programmaticScrollTo) {
+              window.programmaticScrollTo(offsetTop, { behavior: "smooth" });
+              setTimeout(() => {
+                if (menuContentWrapper.dataset.selectedCategory === categoryName) {
+                  menuContentWrapper.removeAttribute("data-programmatic-scroll");
+                  const clearDelay = scrollDistance > 2000 ? 1000 : 600;
+                  setTimeout(() => {
+                    if (menuContentWrapper.dataset.selectedCategory === categoryName) {
+                      menuContentWrapper.removeAttribute("data-selected-category");
+                    }
+                  }, clearDelay);
+                }
+              }, estimatedScrollTime + 400);
+            } else {
+              menuContentWrapper.scrollTo({
+                top: offsetTop,
+                behavior: "smooth",
+              });
+              setTimeout(() => {
+                menuContentWrapper.removeAttribute("data-programmatic-scroll");
+                const clearDelay = scrollDistance > 2000 ? 1000 : 600;
+                setTimeout(() => {
+                  if (menuContentWrapper.dataset.selectedCategory === categoryName) {
+                    menuContentWrapper.removeAttribute("data-selected-category");
+                  }
+                }, clearDelay);
+              }, estimatedScrollTime);
+            }
+          }
+
+          // Оновлюємо підсвітку в мобільному сайдбарі
+          mobileCategoryLists.forEach((l) => {
+            l.querySelectorAll("li").forEach((li) => li.classList.remove("highlight"));
+          });
+          item.classList.add("highlight");
+        }
+      });
+    });
+  });
+
+  // Пошук в мобільному сайдбарі
+  if (mobileSidebarSearchInput) {
+    mobileSidebarSearchInput.addEventListener("input", (e) => {
+      const query = e.target.value.trim();
+      
+      // Синхронізуємо з основним полем пошуку
+      const mainSearchInput = document.getElementById("menu-search-input");
+      if (mainSearchInput) {
+        mainSearchInput.value = query;
+        // Викликаємо обробник пошуку
+        const searchBar = document.querySelector(".search-bar");
+        if (query.length > 0) {
+          searchBar?.classList.add("searching");
+        } else {
+          searchBar?.classList.remove("searching");
+        }
+        // Виконуємо пошук
+        fetchAndRenderAllMenu(query);
+      }
+    });
+
+    // Очищення пошуку при натисканні Escape
+    mobileSidebarSearchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        mobileSidebarSearchInput.value = "";
+        const mainSearchInput = document.getElementById("menu-search-input");
+        if (mainSearchInput) {
+          mainSearchInput.value = "";
+          const searchBar = document.querySelector(".search-bar");
+          searchBar?.classList.remove("searching");
+          fetchAndRenderAllMenu("");
+        }
+      }
+    });
+  }
+
+  // Синхронізація стану категорій між основним і мобільним сайдбаром
+  function syncMobileSidebarCategories() {
+    const activeMainNav = document.querySelector(".category-nav.active");
+    if (activeMainNav) {
+      const mainNavId = activeMainNav.id;
+      mobileCategoryNavs.forEach((nav) => {
+        nav.classList.remove("active");
+        if (nav.getAttribute("data-category-id") === mainNavId) {
+          nav.classList.add("active");
+        }
+      });
+    }
+
+    // Синхронізація підсвітки підкатегорій
+    const highlightedItem = document.querySelector(".category-list li.highlight");
+    if (highlightedItem) {
+      const categoryName = highlightedItem.textContent.trim();
+      mobileCategoryLists.forEach((list) => {
+        list.querySelectorAll("li").forEach((li) => {
+          li.classList.remove("highlight");
+          if (li.textContent.trim() === categoryName) {
+            li.classList.add("highlight");
+            // Розгортаємо категорію, якщо вона згорнута
+            const parentNav = list.closest(".mobile-category-nav");
+            if (parentNav) {
+              parentNav.classList.add("active");
+            }
+          }
+        });
+      });
+    }
+  }
+
+  // Спостерігаємо за змінами в основному сайдбарі
+  const observer = new MutationObserver(() => {
+    if (window.innerWidth <= 768) {
+      syncMobileSidebarCategories();
+    }
+  });
+
+  // Спостерігаємо за змінами класів в категоріях
+  const categoryNavs = document.querySelectorAll(".category-nav");
+  categoryNavs.forEach((nav) => {
+    observer.observe(nav, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+  });
+
+  const categoryListItems = document.querySelectorAll(".category-list li");
+  categoryListItems.forEach((item) => {
+    observer.observe(item, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+  });
 });
