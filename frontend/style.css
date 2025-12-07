@@ -747,6 +747,7 @@ body {
     height: 350px;
     min-height: 350px;
     max-height: 350px;
+    /* margin-top: 10px; Додаємо відступ зверху для кращого відображення */
     margin-bottom: 30px;
   }
 
@@ -1437,6 +1438,30 @@ body {
   text-align-last: left; /* як на скріншоті — текст зліва, стрілка справа */
 }
 
+.mobile-subcategory-select-wrapper {
+  margin-top: 10px;
+  padding: 0 16px;
+}
+
+.mobile-subcategory-select-wrapper select {
+  width: 100%;
+  border: 2px solid #f0f0f0;
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 500;
+  background: #fff;
+  appearance: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.mobile-subcategory-select-wrapper select:focus {
+  outline: none;
+  border-color: #ffc800;
+  box-shadow: 0 0 6px rgba(255, 200, 0, 0.315);
+}
+
 .mobile-menu-tabs {
   margin-top: 10px;
   display: flex;
@@ -1653,7 +1678,7 @@ body {
 /* Баннер встает в верхнюю правую ячейку */
 #marketing-div {
   flex-shrink: 0; /* Не сжимается при скролле */
-  width: 100%;
+  width: 75%;
   margin-bottom: 30px; /* Убран отступ снизу */
   height: 200px; /* Зменшена висота для прямокутного вигляду */
   min-height: 200px;
@@ -2673,7 +2698,7 @@ body {
     display: block;
     position: relative;
     width: 100%;
-    height: 200px;
+    height: 200px; /* Зменшена висота для менших зображень */
     margin: 12px 0;
     border-radius: 12px;
     overflow: hidden;

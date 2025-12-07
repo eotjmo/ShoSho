@@ -45,28 +45,10 @@
     </header>
 
     <main class="container menu-page-layout">
-      <!-- Мобільний сайдбар: вибір категорії + підкатегорій -->
-      <section class="mobile-menu-bar">
-        <div class="mobile-menu-select">
-          <select id="mobile-main-select">
-            <option value="nav-food">Меню</option>
-            <option value="nav-drinks">Напої</option>
-            <option value="nav-merch">Шо Шо? Мерч</option>
-          </select>
-        </div>
-        <!-- Чіпси підкатегорій вибраного меню -->
-        <div class="mobile-menu-tabs mobile-subcategory-tabs"></div>
-      </section>
-
       <aside class="menu-sidebar">
         <div class="search-bar">
           <i class="fas fa-search"></i>
-          <input
-            id="menu-search-input"
-            type="text"
-            placeholder="Назва страви"
-            autocomplete="off"
-          />
+          <input type="text" placeholder="Назва страви" />
         </div>
         <div class="menu-container">
           <nav class="category-nav active" id="nav-food">
@@ -220,17 +202,6 @@
             <span class="total-price" id="bookmarks-total-price">0 ₴</span>
           </div>
         </div>
-      </div>
-    </div>
-
-    <!-- Модальное окно для просмотра изображения товара -->
-    <div id="image-zoom-modal" class="image-zoom-modal">
-      <div class="modal-overlay"></div>
-      <div class="image-zoom-wrapper">
-        <img id="image-zoom-img" src="" alt="" class="image-zoom-img" />
-        <button class="modal-close-btn" aria-label="Закрити">
-          <i class="fas fa-times"></i>
-        </button>
       </div>
     </div>
 

@@ -258,12 +258,6 @@ function initScrollSpy() {
 
   if (!menuContentWrapper || categorySections.length === 0) return;
 
-  // Ініціалізуємо глобальні змінні для збереження вибраної користувачем категорії
-  if (window.userSelectedCategory === undefined) {
-    window.userSelectedCategory = null;
-    window.userSelectionTimeout = null;
-  }
-
   // Створюємо мапу категорій для швидкого пошуку (підкатегорія -> li елемент)
   const categoryMap = new Map();
   categoryListItems.forEach((li) => {
@@ -288,14 +282,15 @@ function initScrollSpy() {
       return;
     }
 
-    // Якщо користувач нещодавно вибрав категорію, не змінюємо її
-    if (window.userSelectedCategory && window.userSelectionTimeout) {
+    // Якщо користувач вручну вибрав категорію, повністю блокуємо оновлення
+    // Це запобігає перезапису підсвітки під час скролу до вибраної категорії
+    if (menuContentWrapper.dataset.selectedCategory) {
       return;
     }
 
     const scrollTop = menuContentWrapper.scrollTop;
     const viewportHeight = menuContentWrapper.clientHeight;
-    const triggerPoint = scrollTop - 400; // Точка спрацьовування - 400px вище viewport (щоб не спрацьовував під час програмного скролу)
+    const triggerPoint = scrollTop - 250; // Точка спрацьовування - 250px вище viewport (щоб не спрацьовував під час програмного скролу)
 
     let currentCategory = null;
 
@@ -406,9 +401,16 @@ function initScrollSpy() {
       behavior: options.behavior || "smooth",
     });
 
-    // Визначаємо час завершення скролу (для smooth скролу приблизно 500-1000ms)
-    const scrollDuration =
-      options.behavior === "smooth" || !options.behavior ? 1500 : 100;
+    // Визначаємо час завершення скролу на основі відстані
+    // Для smooth скроллу: приблизно 1-1.5ms на 1px, мінімум 2000ms, максимум 6000ms
+    let scrollDuration = 2000;
+    if (options.behavior === "smooth" || !options.behavior) {
+      const currentScrollTop = menuContentWrapper.scrollTop;
+      const scrollDistance = Math.abs(target - currentScrollTop);
+      scrollDuration = Math.min(Math.max(scrollDistance * 1.2, 2000), 6000);
+    } else {
+      scrollDuration = 100;
+    }
 
     // Додаємо обробник scrollend для точного визначення завершення скролу
     let scrollEndTimeout;
@@ -420,7 +422,10 @@ function initScrollSpy() {
           isScrollEnded = true;
           menuContentWrapper.removeAttribute("data-programmatic-scroll");
           // Викликаємо updateActiveCategory після завершення скролу
-          setTimeout(updateActiveCategory, 200);
+          // Але тільки якщо не встановлено selectedCategory (користувач вручну вибрав категорію)
+          if (!menuContentWrapper.dataset.selectedCategory) {
+            setTimeout(updateActiveCategory, 200);
+          }
           menuContentWrapper.removeEventListener("scroll", handleScrollEnd);
         }
       }, 200);
@@ -435,7 +440,10 @@ function initScrollSpy() {
         menuContentWrapper.removeAttribute("data-programmatic-scroll");
         menuContentWrapper.removeEventListener("scroll", handleScrollEnd);
         // Викликаємо updateActiveCategory після завершення скролу
-        setTimeout(updateActiveCategory, 200);
+        // Але тільки якщо не встановлено selectedCategory (користувач вручну вибрав категорію)
+        if (!menuContentWrapper.dataset.selectedCategory) {
+          setTimeout(updateActiveCategory, 200);
+        }
       }
     }, scrollDuration);
   }
@@ -989,20 +997,6 @@ document.addEventListener("DOMContentLoaded", () => {
         const categorySection = document.getElementById(categoryId);
 
         if (categorySection) {
-          // Зберігаємо вибрану користувачем категорію
-          if (window.userSelectedCategory !== undefined) {
-            window.userSelectedCategory = categoryName;
-            // Очищаємо попередній таймер
-            if (window.userSelectionTimeout) {
-              clearTimeout(window.userSelectionTimeout);
-            }
-            // Встановлюємо таймер на 2 секунди після завершення скролу
-            window.userSelectionTimeout = setTimeout(() => {
-              window.userSelectedCategory = null;
-              window.userSelectionTimeout = null;
-            }, 2000);
-          }
-
           // Підсвічуємо активний "чіпс" ОДРАЗУ (до скролу)
           mobileSubTabs
             .querySelectorAll(".mobile-subcategory-pill")
@@ -1057,10 +1051,26 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // 3. Клик по пунктам категорий - скролим до відповідної секції
   allListItems.forEach((item) => {
-    item.addEventListener("click", () => {
+    item.addEventListener("click", (e) => {
       // Получаем название категории
       const categoryName = item.textContent.trim();
       console.log("Выбрана категория:", categoryName);
+
+      // ЗНАЙДЕМО menuContentWrapper ОДРАЗУ і встановлюємо флаги ДО будь-яких інших дій
+      const menuContentWrapper = document.querySelector(
+        ".menu-content-wrapper"
+      );
+      
+      // Встановлюємо флаги ОДРАЗУ синхронно, щоб заблокувати scroll spy
+      // Це має бути зроблено ДО будь-яких інших операцій
+      if (menuContentWrapper) {
+        menuContentWrapper.dataset.selectedCategory = categoryName;
+        menuContentWrapper.dataset.programmaticScroll = "true";
+      }
+
+      // Підсвічуємо вибраний пункт ОДРАЗУ (до скролу)
+      allListItems.forEach((li) => li.classList.remove("highlight"));
+      item.classList.add("highlight");
 
       // Знаходимо відповідну секцію
       const categoryId = `category-${categoryName
@@ -1069,23 +1079,6 @@ document.addEventListener("DOMContentLoaded", () => {
       const categorySection = document.getElementById(categoryId);
 
       if (categorySection) {
-        // Зберігаємо вибрану користувачем категорію
-        if (window.userSelectedCategory !== undefined) {
-          window.userSelectedCategory = categoryName;
-          // Очищаємо попередній таймер
-          if (window.userSelectionTimeout) {
-            clearTimeout(window.userSelectionTimeout);
-          }
-          // Встановлюємо таймер на 2 секунди після завершення скролу
-          window.userSelectionTimeout = setTimeout(() => {
-            window.userSelectedCategory = null;
-            window.userSelectionTimeout = null;
-          }, 2000);
-        }
-
-        // Підсвічуємо вибраний пункт ОДРАЗУ (до скролу)
-        allListItems.forEach((li) => li.classList.remove("highlight"));
-        item.classList.add("highlight");
 
         // Визначаємо основну категорію для цієї підкатегорії і відкриваємо її
         const mainCategoryNavs = document.querySelectorAll(".category-nav");
@@ -1102,17 +1095,33 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
         // Скролимо до секції з тимчасовим вимкненням scroll spy
-        const menuContentWrapper = document.querySelector(
-          ".menu-content-wrapper"
-        );
         if (menuContentWrapper) {
-          // Встановлюємо прапорець програмного скролу ПЕРЕД викликом scrollTo
-          menuContentWrapper.dataset.programmaticScroll = "true";
-
           // Збільшуємо offset, щоб перший товар був повністю видимий
+          const currentScrollTop = menuContentWrapper.scrollTop;
           const offsetTop = categorySection.offsetTop - 120; // 120px відступ зверху
+          const scrollDistance = Math.abs(offsetTop - currentScrollTop);
+          
+          // Обчислюємо час скроллу на основі відстані
+          // Для smooth скроллу: приблизно 1-1.5ms на 1px, мінімум 2000ms, максимум 6000ms для дуже довгих скроллів
+          const estimatedScrollTime = Math.min(Math.max(scrollDistance * 1.2, 2000), 6000);
+          
           if (window.programmaticScrollTo) {
             window.programmaticScrollTo(offsetTop, { behavior: "smooth" });
+            // Після завершення скролу очищаємо флаги
+            // Використовуємо обчислений час + додатковий буфер для гарантії завершення скролу
+            setTimeout(() => {
+              if (menuContentWrapper.dataset.selectedCategory === categoryName) {
+                menuContentWrapper.removeAttribute("data-programmatic-scroll");
+                // Даємо час scroll spy оновитися з правильною категорією, потім очищаємо прапорець
+                // Для довгих скроллів даємо більше часу
+                const clearDelay = scrollDistance > 2000 ? 1000 : 600;
+                setTimeout(() => {
+                  if (menuContentWrapper.dataset.selectedCategory === categoryName) {
+                    menuContentWrapper.removeAttribute("data-selected-category");
+                  }
+                }, clearDelay);
+              }
+            }, estimatedScrollTime + 400);
           } else {
             menuContentWrapper.scrollTo({
               top: offsetTop,
@@ -1121,7 +1130,14 @@ document.addEventListener("DOMContentLoaded", () => {
             // Якщо programmaticScrollTo недоступна, знімаємо прапорець через час
             setTimeout(() => {
               menuContentWrapper.removeAttribute("data-programmatic-scroll");
-            }, 1500);
+              // Зберігаємо вибрану категорію ще трохи, щоб scroll spy не перезаписав
+              const clearDelay = scrollDistance > 2000 ? 1000 : 600;
+              setTimeout(() => {
+                if (menuContentWrapper.dataset.selectedCategory === categoryName) {
+                  menuContentWrapper.removeAttribute("data-selected-category");
+                }
+              }, clearDelay);
+            }, estimatedScrollTime);
           }
         }
       }
