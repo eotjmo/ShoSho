@@ -5,6 +5,17 @@ const path = require("path");
 const app = express();
 const port = 3000;
 
+// Додаємо CORS для роботи з VPS
+app.use((req, res, next) => {
+  res.header("Access-Control-Allow-Origin", "*");
+  res.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+  res.header("Access-Control-Allow-Headers", "Content-Type, Authorization");
+  if (req.method === "OPTIONS") {
+    return res.sendStatus(200);
+  }
+  next();
+});
+
 // 1. УКАЗЫВАЕМ ПРАВИЛЬНУЮ БАЗУ ДАННЫХ 'ShoTam'
 const mongoUrl = "mongodb://localhost:27017/ShoSho";
 const client = new MongoClient(mongoUrl);
@@ -25,6 +36,12 @@ async function connectToDb() {
 // 2. СОЗДАЕМ НОВЫЙ ЭНДПОИНТ /api/about-info
 app.get("/api/about-info", async (req, res) => {
   try {
+    // Перевіряємо підключення до БД
+    if (!db) {
+      console.error("База данных не подключена!");
+      return res.status(500).json({ error: "База данных не подключена" });
+    }
+
     // 3. ИЩЕМ В КОЛЛЕКЦИИ 'About' ДОКУМЕНТ С _id: 'main_info'
     const info = await db.collection("About").findOne({ _id: "main_info" });
 
@@ -34,7 +51,11 @@ app.get("/api/about-info", async (req, res) => {
       res.status(404).json({ error: 'Документ "main_info" не найден' });
     }
   } catch (err) {
-    res.status(500).json({ error: "Ошибка при получении данных" });
+    console.error("Ошибка при получении about-info:", err);
+    res.status(500).json({
+      error: "Ошибка при получении данных",
+      details: err.message,
+    });
   }
 });
 
@@ -59,24 +80,46 @@ app.get("/api/menu", async (req, res) => {
         category ? ` (категория: ${category})` : ""
       }...`
     );
+
+    // Перевіряємо, чи існує колекція Menu
+    const collections = await db.listCollections().toArray();
+    const menuCollectionExists = collections.some((col) => col.name === "Menu");
+
+    if (!menuCollectionExists) {
+      console.warn("Колекція Menu не знайдена в базі даних");
+      return res.json([]); // Повертаємо порожній масив, якщо колекції немає
+    }
+
     // Получаем товары из коллекции 'Menu'
     const menuItems = await db.collection("Menu").find(query).toArray();
 
     console.log(`Найдено товаров: ${menuItems.length}`);
 
     // Преобразуем _id в строку для корректной сериализации
-    const formattedItems = menuItems.map((item) => ({
-      ...item,
-      _id: item._id.toString(),
-    }));
+    const formattedItems = menuItems.map((item) => {
+      try {
+        return {
+          ...item,
+          _id: item._id ? item._id.toString() : null,
+        };
+      } catch (e) {
+        console.error("Помилка при обробці товару:", e, item);
+        return {
+          ...item,
+          _id: null,
+        };
+      }
+    });
 
     // Возвращаем массив (даже если он пустой)
     res.json(formattedItems);
   } catch (err) {
     console.error("Ошибка при получении меню:", err);
-    res
-      .status(500)
-      .json({ error: "Ошибка при получении меню", details: err.message });
+    res.status(500).json({
+      error: "Ошибка при получении меню",
+      details: err.message,
+      stack: process.env.NODE_ENV === "development" ? err.stack : undefined,
+    });
   }
 });
 
@@ -86,8 +129,10 @@ app.use(express.static(path.join(__dirname, "../frontend")));
 
 // Запускаем все
 connectToDb().then(() => {
-  app.listen(port, () => {
-    console.log(`Сервер запущен на http://localhost:${port}`);
+  // Слухаємо на всіх інтерфейсах (0.0.0.0) для роботи на VPS
+  app.listen(port, "0.0.0.0", () => {
+    console.log(`Сервер запущен на http://0.0.0.0:${port}`);
+    console.log(`Доступний також на http://localhost:${port}`);
     console.log("Доступные эндпоинты:");
     console.log("  - GET /api/about-info");
     console.log("  - GET /api/menu");
