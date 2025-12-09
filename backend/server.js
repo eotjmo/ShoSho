@@ -1,6 +1,7 @@
 const express = require("express");
-const { MongoClient } = require("mongodb");
+const { MongoClient, ObjectId } = require("mongodb");
 const path = require("path");
+const fs = require("fs");
 
 const app = express();
 const port = 3000;
@@ -28,8 +29,164 @@ async function connectToDb() {
     await client.connect();
     console.log("Успешно подключились к MongoDB (база ShoSho)");
     db = client.db(); // Выбираем базу, указанную в mongoUrl
+
+    // Перевіряємо і створюємо документ main_info, якщо його немає
+    await ensureAboutInfoExists();
+
+    // Перевіряємо і імпортуємо меню, якщо його немає
+    await ensureMenuExists();
   } catch (err) {
     console.error("Ошибка подключения к MongoDB:", err);
+  }
+}
+
+// Функція для перевірки та створення документа main_info
+async function ensureAboutInfoExists() {
+  try {
+    if (!db) return;
+
+    const info = await db.collection("About").findOne({ _id: "main_info" });
+
+    if (!info) {
+      console.log("Документ main_info не найден, создаем дефолтный...");
+      const defaultInfo = {
+        _id: "main_info",
+        name: "ШО ШО?",
+        logo_url: "images/logo-shosho.png",
+        address: "Черкаси, бул. Шевченка, 365",
+        phone: "+380 93 32 79 963",
+        hours: {
+          kitchen: "09:00-21:00",
+          weekdays: "Пн-Пт: 07:30 – 22:00",
+          weekends: "Сб-Нд: 09:00 – 22:00",
+        },
+        marketing: {
+          new_pizza: "images/marketing/new-pizza.png",
+          dostavka: "images/marketing/dostavka.png",
+          free_drink: "images/marketing/free-drink.png",
+          comment: "images/marketing/comment.png",
+        },
+      };
+
+      await db.collection("About").insertOne(defaultInfo);
+      console.log("Документ main_info успешно создан!");
+    } else {
+      console.log("Документ main_info найден в базе данных");
+    }
+  } catch (err) {
+    console.error("Ошибка при проверке/создании main_info:", err);
+  }
+}
+
+// Функція для перевірки та імпорту меню
+async function ensureMenuExists() {
+  try {
+    if (!db) return;
+
+    // Перевіряємо, чи існує колекція Menu і чи є в ній дані
+    const collections = await db.listCollections().toArray();
+    const menuCollectionExists = collections.some((col) => col.name === "Menu");
+
+    if (menuCollectionExists) {
+      const menuCount = await db.collection("Menu").countDocuments();
+      if (menuCount > 0) {
+        console.log(`Колекція Menu знайдена, товарів: ${menuCount}`);
+        return;
+      }
+    }
+
+    // Якщо колекції немає або вона порожня, імпортуємо дані
+    console.log("Колекція Menu порожня або не існує, імпортуємо дані...");
+
+    const menuFilePath = path.join(__dirname, "ShoSho.Menu.json");
+
+    if (fs.existsSync(menuFilePath)) {
+      const menuData = JSON.parse(fs.readFileSync(menuFilePath, "utf8"));
+
+      if (Array.isArray(menuData) && menuData.length > 0) {
+        // Конвертуємо _id з різних форматів в ObjectId
+        const formattedData = menuData.map((item) => {
+          const formattedItem = { ...item };
+
+          // Обробляємо різні формати _id
+          if (formattedItem._id) {
+            // Якщо _id має формат {"$oid": "..."} (MongoDB export format)
+            if (formattedItem._id.$oid) {
+              try {
+                formattedItem._id = new ObjectId(formattedItem._id.$oid);
+              } catch (e) {
+                delete formattedItem._id; // MongoDB створить новий
+              }
+            }
+            // Якщо _id - це рядок, який виглядає як ObjectId
+            else if (
+              typeof formattedItem._id === "string" &&
+              formattedItem._id.length === 24
+            ) {
+              try {
+                formattedItem._id = new ObjectId(formattedItem._id);
+              } catch (e) {
+                delete formattedItem._id; // MongoDB створить новий
+              }
+            }
+            // Якщо _id вже ObjectId, залишаємо як є
+            else if (!(formattedItem._id instanceof ObjectId)) {
+              // Якщо це не ObjectId і не рядок, видаляємо - MongoDB створить новий
+              delete formattedItem._id;
+            }
+          } else {
+            // Якщо _id немає, MongoDB створить його автоматично
+            delete formattedItem._id;
+          }
+
+          return formattedItem;
+        });
+
+        // Використовуємо insertMany з опцією ordered: false для ігнорування дублікатів
+        try {
+          const result = await db
+            .collection("Menu")
+            .insertMany(formattedData, { ordered: false });
+          console.log(
+            `Успішно імпортовано ${result.insertedCount} товарів в Menu!`
+          );
+        } catch (err) {
+          // Якщо є дублікати, імпортуємо по одному
+          if (err.code === 11000 || err.writeErrors) {
+            console.log("Обнаружены дубликаты, импортируем по одному...");
+            let imported = 0;
+            let skipped = 0;
+
+            for (const item of formattedData) {
+              try {
+                await db.collection("Menu").insertOne(item);
+                imported++;
+              } catch (e) {
+                if (e.code === 11000) {
+                  skipped++;
+                } else {
+                  console.error(`Ошибка при импорте товара:`, e.message);
+                }
+              }
+            }
+
+            console.log(
+              `Импортировано: ${imported}, пропущено (дубликаты): ${skipped}`
+            );
+          } else {
+            throw err;
+          }
+        }
+      } else {
+        console.warn("Файл ShoSho.Menu.json порожній або не містить масив");
+      }
+    } else {
+      console.warn(
+        "Файл ShoSho.Menu.json не знайдено, колекція Menu залишиться порожньою"
+      );
+    }
+  } catch (err) {
+    console.error("Ошибка при проверке/импорте Menu:", err);
   }
 }
 
